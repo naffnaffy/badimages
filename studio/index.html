@@ -9,109 +9,165 @@
   *,*::before,*::after{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{
-    margin:0;background:#fff;color:#111;
-    font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Noto Sans SC",sans-serif;
-    font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
-    padding:clamp(22px,4vw,56px) clamp(18px,4vw,64px) 80px;
+    margin:0;background:#dfddd6;color:#222;
+    font-family:Tahoma,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:13px;line-height:1.55;-webkit-font-smoothing:antialiased;
+    padding:22px 20px 56px;
   }
-  .wrap{max-width:1360px;margin:0 auto}
-  button,input{font:inherit}
+  button,input{font:inherit;color:inherit}
+  button{touch-action:manipulation}
 
-  /* 页头与导航（与主站一致） */
-  header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-  h1{font-size:13px;font-weight:500;letter-spacing:.06em;margin:0}
-  h1 a{color:#111;text-decoration:none}
-  .nav{display:flex;gap:22px;font-size:11px;letter-spacing:.06em}
-  .nav a{color:#9a9a9a;text-decoration:none;transition:color .3s}
-  .nav a:hover,.nav a.on{color:#111}
+  .top-line{max-width:1140px;margin:0 auto 20px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+  .top-line a{color:#6c6a64;text-decoration:none}
+  .top-line a:hover{color:#1d1d1b}
+  .top-line .back-link{font-weight:700;color:#222}
 
-  .sub{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:26px}
-  .sub p{margin:0;font-size:12px;color:#9a9a9a}
-  .back{font-size:12px;color:#9a9a9a;text-decoration:none}
-  .back:hover{color:#111}
+  .page{max-width:1140px;margin:0 auto;display:grid;grid-template-columns:minmax(0,780px) minmax(280px,330px);gap:32px;align-items:start;justify-content:center}
+  @media(max-width:1120px){.page{grid-template-columns:minmax(0,780px)}.side-card{max-width:780px;margin:0 auto;width:100%}}
+  @media(max-width:640px){body{padding:10px 8px 32px}.top-line{margin-bottom:10px}.page{gap:20px}}
 
-  /* 命题标签 */
-  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:clamp(22px,3vw,34px)}
-  .tab{border:1px solid #e6e6e6;background:#fff;color:#666;padding:7px 13px;font-size:12px;cursor:pointer;border-radius:0;transition:all .2s}
-  .tab:hover{border-color:#999;color:#111}
-  .tab.on{background:#111;border-color:#111;color:#fff}
-  .tab.done:not(.on){border-color:#bbb;color:#111}
+  /* ================= NDS 掌机外壳 ================= */
+  .console{
+    background:#f3f2ec;border:2px solid #262624;border-radius:22px;
+    box-shadow:7px 7px 0 #262624;padding:14px 16px 16px;
+    position:relative;
+  }
+  .console-top-meta{display:flex;justify-content:space-between;align-items:center;padding:0 6px 10px;font-family:Consolas,Menlo,monospace;font-size:10.5px;color:#76746d}
+  .power-led{display:inline-flex;align-items:center;gap:6px}
+  .power-led i{width:7px;height:7px;background:#3f9d63;border:1px solid #262624;display:inline-block}
 
-  /* 三栏布局 */
-  .layout{display:grid;grid-template-columns:minmax(280px,420px) minmax(320px,460px) minmax(280px,1fr);gap:clamp(22px,3vw,44px);align-items:start}
-  @media(max-width:1180px){.layout{grid-template-columns:1fr 1fr}.right-col{grid-column:1 / -1}}
-  @media(max-width:760px){.layout{grid-template-columns:1fr}}
+  .bezel{background:#2b2b29;border-radius:8px;padding:11px;border:2px solid #1d1d1b}
+  .screen{background:#f5f4ee;border:1px solid #111;overflow:hidden}
 
-  .label{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#9a9a9a;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
-  .label span.val{color:#111;letter-spacing:.04em;text-transform:none;font-size:11.5px}
+  /* 上屏：取景器（深色底） */
+  .top-screen{background:#1e1e20;color:#e9e8e2;display:grid;grid-template-columns:272px minmax(0,1fr);height:354px;position:relative}
+  .viewfinder{position:relative;height:354px;overflow:hidden;background:#d8d6ce;border-right:2px solid #2b2b29}
+  .viewfinder canvas{display:block;width:100%;height:100%;object-fit:cover;object-position:center 18%}
+  .vf-meta{position:absolute;left:0;right:0;top:0;padding:5px 8px;background:rgba(24,24,26,.78);color:#ecebe5;font-family:Consolas,Menlo,monospace;font-size:10.5px;display:flex;justify-content:space-between}
+  .vf-bar{position:absolute;left:0;right:0;bottom:0;padding:5px 8px;background:rgba(24,24,26,.82);color:#ecebe5;font-family:Consolas,Menlo,monospace;font-size:10.5px;display:flex;justify-content:space-between}
+  .af-frame{position:absolute;left:50%;top:44%;width:58px;height:64px;transform:translate(-50%,-50%);border:1px solid rgba(255,255,255,.65);pointer-events:none}
+  .af-frame::before,.af-frame::after{content:"";position:absolute;background:#1e1e20}
+  .vf-corner{position:absolute;width:12px;height:12px;border-color:#e9e8e2;border-style:solid;border-width:0}
+  .vf-c1{left:8px;top:30px;border-left-width:2px;border-top-width:2px}
+  .vf-c2{right:8px;top:30px;border-right-width:2px;border-top-width:2px}
+  .vf-c3{left:8px;bottom:28px;border-left-width:2px;border-bottom-width:2px}
+  .vf-c4{right:8px;bottom:28px;border-right-width:2px;border-bottom-width:2px}
 
-  /* 预览画面 */
-  .shot-box{position:relative;background:#f4f3f1;overflow:hidden}
-  .shot-box canvas{display:block;width:100%;height:auto}
-  #studioFlash{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:90}
-  .hud{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-  .hud div{border-top:1px solid #ededed;padding-top:8px}
-  .hud .k{font-size:10.5px;color:#a8a8a8;letter-spacing:.06em}
-  .hud .v{font-size:13px;color:#111;margin-top:2px}
-  .shutter-btn{width:100%;margin-top:18px;background:#111;color:#fff;border:0;padding:15px 18px;font-size:13px;letter-spacing:.14em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .2s}
-  .shutter-btn:hover{background:#333}
-  .shutter-btn .dot{width:11px;height:11px;border-radius:50%;background:#fff;display:inline-block}
-  .sub-actions{display:flex;gap:16px;margin-top:12px;font-size:11.5px}
-  .link-btn{background:none;border:0;padding:0;color:#9a9a9a;cursor:pointer;font-size:11.5px;text-decoration:none}
-  .link-btn:hover{color:#111}
+  .lcd-panel{padding:12px 14px;display:flex;flex-direction:column;min-width:0}
+  .lcd-eyebrow{font-family:Consolas,Menlo,monospace;font-size:10.5px;color:#9d9b94;display:flex;justify-content:space-between;border-bottom:1px solid #3a3a3d;padding-bottom:7px}
+  .lcd-readouts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 12px}
+  .lcd-cell{border:1px solid #3d3d40;background:#272729;padding:10px 11px}
+  .lcd-cell.full{grid-column:1 / -1}
+  .lcd-k{font-size:11px;color:#a9a7a0}
+  .lcd-v{font-family:Consolas,Menlo,"PingFang SC",monospace;font-size:17px;font-weight:700;color:#f3f2ec;margin-top:2px;line-height:1.25}
+  .meter{height:7px;background:#171719;border:1px solid #4a4a4e;margin-top:6px}
+  .meter i{display:block;height:100%;width:50%;background:#5d8def}
+  .key-hints{border-top:1px solid #3a3a3d;padding-top:10px;margin-top:auto;font-size:11.5px;color:#bdbbb4;line-height:1.8}
+  .key-hints b{color:#f3f2ec;font-family:Consolas,Menlo,monospace;font-weight:700}
 
-  /* 平面图 */
-  .plan-box{position:relative;background:#fafafa;border:1px solid #eeeeee}
+  /* 转轴 */
+  .hinge{height:28px;margin:0 -2px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#e7e6df;border-top:2px solid #c9c7be;border-bottom:2px solid #c9c7be}
+  .speaker{display:flex;gap:3px}
+  .speaker i{width:2px;height:10px;background:#b9b7af;display:block}
+  .hinge-logo{font-family:Consolas,Menlo,monospace;font-size:10px;letter-spacing:2px;color:#7d7b74;font-weight:700}
+
+  /* 下屏：触控菜单 */
+  .touch-screen{background:#f5f4ee;padding:10px 11px 11px}
+  .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .tab{border:2px solid #2b2b29;background:#ffffff;color:#222;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:0;box-shadow:0 2px 0 #2b2b29;line-height:1.3}
+  .tab:active{transform:translateY(2px);box-shadow:none}
+  .tab.on{background:#2b5acb;border-color:#1e3f8f;box-shadow:0 2px 0 #1e3f8f;color:#fff;font-weight:700}
+  .tab.done:not(.on){background:#e9edf8}
+
+  .touch-body{display:grid;grid-template-columns:340px minmax(0,1fr);gap:12px;align-items:start}
+  @media(max-width:720px){.touch-body{grid-template-columns:1fr}.top-screen{grid-template-columns:1fr;height:auto}.viewfinder{height:330px;border-right:0;border-bottom:2px solid #2b2b29}.lcd-panel{gap:8px}}
+
+  .plan-box{background:#f5f4ee;border:2px solid #2b2b29;line-height:0}
   .plan-box canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
   .plan-box canvas:active{cursor:grabbing}
-  .plan-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11.5px;color:#9a9a9a}
-  .plan-foot label{cursor:pointer;display:flex;align-items:center;gap:6px;user-select:none}
+  .plan-foot{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:11px;color:#5f5d57;gap:6px}
+  .plan-foot label{cursor:pointer;display:flex;align-items:center;gap:5px;user-select:none;white-space:nowrap}
+  input[type=checkbox]{appearance:none;width:13px;height:13px;border:2px solid #2b2b29;background:#fff;margin:0;vertical-align:middle;position:relative;cursor:pointer}
+  input[type=checkbox]:checked{background:#2b5acb;border-color:#1e3f8f;box-shadow:inset 0 0 0 2px #fff}
+  #planHint{font-family:Consolas,Menlo,"PingFang SC",monospace;font-size:10.5px;text-align:right}
 
-  .l-tabs{display:flex;gap:8px;margin-top:22px}
-  .l-tab{flex:1;padding:8px 4px;border:1px solid #e6e6e6;background:#fff;font-size:11.5px;cursor:pointer;color:#666;white-space:nowrap}
-  .l-tab.on{border-color:#111;color:#111;font-weight:500}
-  .l-tab .off-tag{color:#bbb;font-size:10.5px;margin-left:4px}
+  .ctrl-panel{border:2px solid #2b2b29;background:#fff;padding:8px 9px}
+  .l-tabs{display:flex;gap:5px;margin-bottom:8px}
+  .l-tab{flex:1;padding:5px 2px;border:2px solid #2b2b29;background:#f4f3ee;font-size:11.5px;cursor:pointer;color:#222;white-space:nowrap;line-height:1.3}
+  .l-tab.on{background:#2b2b29;color:#fff;font-weight:700}
+  .l-tab .off-tag{display:inline-block;width:5px;height:5px;background:#d95345;margin-left:5px;vertical-align:middle;font-size:0}
 
-  .ctrl{margin-top:16px}
-  .ctrl-row{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin-bottom:6px}
-  .ctrl-row .rv{color:#666;font-variant-numeric:tabular-nums}
-  input[type=range]{width:100%;accent-color:#111;cursor:pointer;margin:4px 0}
+  .toggle-row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;padding-bottom:7px;border-bottom:1px solid #e3e1da;margin-bottom:7px;color:#55534e}
+  .switch-btn{border:2px solid #2b2b29;background:#2b5acb;color:#fff;padding:2px 10px;font-size:11px;font-weight:700;cursor:pointer;border-radius:0;min-width:58px;box-shadow:0 2px 0 #2b2b29}
+  .switch-btn:active{transform:translateY(2px);box-shadow:none}
+  .switch-btn.off{background:#fff;color:#777;box-shadow:none}
 
-  .mod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
-  .mod-btn{border:1px solid #e6e6e6;background:#fff;padding:8px 2px;font-size:12px;color:#666;cursor:pointer}
-  .mod-btn.on{background:#111;border-color:#111;color:#fff}
+  .ctrl{margin-top:7px}
+  .ctrl-row{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;margin-bottom:3px;color:#333}
+  .ctrl-row .rv{color:#222;font-weight:700;font-family:Consolas,Menlo,monospace;font-size:11px}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;background:#e5e4dd;border:2px solid #2b2b29;cursor:pointer;margin:2px 0 4px;padding:0}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:20px;background:#fff;border:2px solid #2b2b29;box-shadow:inset -3px 0 0 #c9c7be;margin:0}
+  input[type=range]::-moz-range-thumb{width:12px;height:16px;border-radius:0;background:#fff;border:2px solid #2b2b29;box-shadow:inset -3px 0 0 #c9c7be}
 
-  .toggle-row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12px}
-  .switch-btn{border:1px solid #d8d8d8;background:#fff;padding:5px 14px;font-size:11.5px;cursor:pointer;color:#111;min-width:76px}
-  .switch-btn.off{color:#999;background:#fafafa}
+  .mod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:2px}
+  .mod-btn{border:2px solid #2b2b29;background:#f5f4ee;padding:4px 1px;font-size:11px;color:#222;cursor:pointer;white-space:nowrap}
+  .mod-btn.on{background:#2b5acb;border-color:#1e3f8f;color:#fff;font-weight:700}
 
-  /* 右栏：命题与评分 */
-  .brief-card{border-top:1px solid #111;padding-top:14px}
-  .brief-no{font-size:11px;letter-spacing:.14em;color:#9a9a9a;text-transform:uppercase}
-  .brief-title{font-size:20px;font-weight:500;margin:4px 0 10px;letter-spacing:-.01em}
-  .brief-desc{font-size:13px;line-height:1.75;color:#444;margin:0 0 16px}
-  .ref-row{display:flex;gap:16px;align-items:flex-start}
-  .ref-thumb{width:112px;flex-shrink:0;background:#f4f4f4}
+  /* 实体按键区 */
+  .deck{display:grid;grid-template-columns:110px 1fr 130px;align-items:center;padding:16px 10px 4px;gap:8px}
+  .dpad{display:grid;grid-template-columns:32px 32px 32px;grid-template-rows:32px 32px 32px;filter:drop-shadow(0 3px 0 #1b1b19);width:96px}
+  .dp-btn{background:#2b2b29;color:#e3e1da;border:0;padding:0;font-size:10px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .dp-btn:active{background:#2b5acb;color:#fff}
+  .dp-c{background:#2b2b29;grid-column:2;grid-row:2}
+  .dp-u{grid-column:2;grid-row:1}
+  .dp-l{grid-column:1;grid-row:2}
+  .dp-r{grid-column:3;grid-row:2}
+  .dp-d{grid-column:2;grid-row:3}
+
+  .deck-mid{text-align:center;font-family:Consolas,Menlo,"PingFang SC",monospace;font-size:10.5px;color:#76746d;line-height:1.6}
+  .deck-mid .clear-pill{margin-top:5px;border:2px solid #2b2b29;background:#f7f6f1;padding:2px 12px;font-size:10.5px;border-radius:12px;cursor:pointer;box-shadow:0 2px 0 #2b2b29;color:#444}
+  .deck-mid .clear-pill:active{transform:translateY(2px);box-shadow:none}
+
+  .ab-wrap{display:flex;justify-content:flex-end;gap:14px;align-items:flex-start;padding-right:4px}
+  .ab-item{text-align:center}
+  .round-btn{width:52px;height:52px;border-radius:50%;background:#fbfaf6;border:2px solid #262624;box-shadow:0 4px 0 #262624;font-family:Consolas,Menlo,monospace;font-weight:700;font-size:20px;cursor:pointer;padding:0}
+  .round-btn.a-btn{background:#d95345;color:#fff;border-color:#7a261d;box-shadow:0 4px 0 #7a261d;width:58px;height:58px;font-size:23px}
+  .round-btn:active{transform:translateY(4px);box-shadow:0 0 0 transparent}
+  .ab-cap{font-size:11px;color:#55534e;margin-top:7px}
+
+  /* ================= 右侧关卡说明卡 ================= */
+  .side-card{background:#fbfaf6;border:2px solid #262624;box-shadow:6px 6px 0 #262624;padding:16px 16px 18px}
+  .brief-no{font-family:Consolas,Menlo,monospace;font-size:11px;font-weight:700;color:#2b5acb;letter-spacing:.02em}
+  .brief-title{font-size:18px;font-weight:700;margin:4px 0 8px;color:#1d1d1b;letter-spacing:0;line-height:1.35}
+  .brief-desc{font-size:12.5px;line-height:1.8;color:#383733;margin:0 0 12px}
+
+  .ref-row{display:flex;gap:12px;align-items:flex-start;border-top:1px dashed #c7c5bc;padding-top:12px}
+  .ref-thumb{width:104px;flex-shrink:0;border:2px solid #262624;background:#eee;line-height:0}
   .ref-thumb canvas{display:block;width:100%;height:auto}
-  .ref-cap{font-size:11px;color:#a8a8a8;margin-top:5px}
-  .ref-note{font-size:11.5px;color:#888;line-height:1.75;flex:1}
+  .ref-cap{font-size:10.5px;color:#666;margin-top:4px;text-align:center;line-height:1.3}
+  .ref-note{font-size:12px;color:#444;line-height:1.75;margin:0;flex:1}
 
-  .score-box{margin-top:22px;padding-top:16px;border-top:1px solid #eeeeee}
-  .score-big{font-size:40px;font-weight:300;line-height:1;letter-spacing:-.03em;color:#111}
-  .score-big small{font-size:13px;color:#aaa;font-weight:400;margin-left:8px;letter-spacing:0}
-  .score-state{font-size:12px;margin-top:6px;color:#9a9a9a}
-  .score-state.pass{color:#111;font-weight:500}
-  .tips{margin:12px 0 0;padding:0;list-style:none;font-size:12.5px;color:#555;line-height:1.7}
-  .tips li{margin-bottom:6px;padding-left:14px;position:relative}
-  .tips li::before{content:"—";position:absolute;left:0;color:#ccc}
+  .score-box{margin-top:14px;border-top:1px solid #d6d4cc;padding-top:12px}
+  .lcd-score{background:#dfe6d4;border:2px solid #262624;padding:8px 11px}
+  .score-big{font-family:Consolas,Menlo,monospace;font-size:34px;font-weight:700;line-height:1;color:#1f291c}
+  .score-big small{font-size:12px;color:#526048;font-weight:700;margin-left:6px}
+  .score-state{font-size:11.5px;color:#2e3b28;margin-top:6px;line-height:1.5}
+  .score-state.pass{font-weight:700;color:#173f1d}
+  .tips{margin:10px 0 0;padding:0;list-style:none;font-size:12px;color:#383733;line-height:1.65}
+  .tips li{margin-bottom:7px;padding-left:12px;position:relative}
+  .tips li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;background:#2b5acb}
 
-  .last-shot{margin-top:24px;padding-top:16px;border-top:1px solid #eeeeee;display:none}
+  .last-shot{margin-top:14px;padding-top:12px;border-top:1px solid #d6d4cc;display:none}
   .last-shot.show{display:block}
-  .last-shot img{width:100%;display:block;background:#f4f4f4}
-  .recipe{font-size:11px;line-height:1.8;color:#666;margin:10px 0;white-space:pre-line}
-  .dl-row{display:flex;gap:14px;flex-wrap:wrap}
+  .last-grid{display:flex;gap:10px;align-items:flex-start}
+  .last-shot img{width:86px;height:106px;object-fit:cover;display:block;border:2px solid #262624;flex-shrink:0;background:#eee}
+  .recipe{font-size:10.5px;line-height:1.65;color:#4a4944;margin:0;white-space:pre-line;flex:1;max-height:150px;overflow:auto}
+  .dl-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .link-btn{background:#fff;border:2px solid #2b2b29;box-shadow:0 2px 0 #2b2b29;padding:4px 8px;color:#222;cursor:pointer;font-size:11.5px;text-decoration:none}
+  .link-btn:active{transform:translateY(2px);box-shadow:none}
 
-  #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#111;color:#fff;padding:10px 18px;font-size:12px;letter-spacing:.06em;opacity:0;pointer-events:none;transition:all .25s;z-index:95}
+  #studioFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:90}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,12px);background:#262624;color:#fff;padding:8px 14px;font-size:12px;opacity:0;pointer-events:none;transition:all .18s;z-index:95;border:2px solid #fff;box-shadow:3px 3px 0 rgba(0,0,0,.25);max-width:90vw;text-align:center}
   #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
@@ -120,110 +176,167 @@
 <div id="studioFlash"></div>
 <div id="toast"></div>
 
-<div class="wrap">
-  <header>
-    <h1><a href="../">Badimages</a></h1>
-    <nav class="nav">
-      <a href="../">Badimages</a>
-      <a href="../#bio">Bio</a>
-      <a class="on" href="./">Studio</a>
-    </nav>
-  </header>
+<div class="top-line">
+  <a class="back-link" href="../">BAD·IMAGES</a>
+  <span><a href="../">作品</a> &nbsp;/&nbsp; <a href="../#bio">Bio</a> &nbsp;/&nbsp; 白棚打光</span>
+</div>
 
-  <div class="sub">
-    <p>White Studio — Lighting Game · 白棚打光小游戏</p>
-    <a class="back" href="../">← Back to portfolio</a>
-  </div>
+<div class="page">
+  <!-- NDS 掌机本体 -->
+  <div class="console">
+    <div class="console-top-meta">
+      <span class="power-led"><i></i>POWER</span>
+      <span>WHITE STUDIO · TOUCH</span>
+    </div>
 
-  <div class="tabs" id="briefTabs"></div>
-
-  <div class="layout">
-    <!-- 左栏：实拍预览 -->
-    <section class="left-col">
-      <p class="label">Live Preview <span class="val" id="camMeta">f/8 · ISO 100 · 1/125s</span></p>
-      <div class="shot-box"><canvas id="portrait" width="420" height="520"></canvas></div>
-      <div class="hud">
-        <div><div class="k">光型 Pattern</div><div class="v" id="hudPattern">—</div></div>
-        <div><div class="k">脸部光比 Ratio</div><div class="v" id="hudRatio">—</div></div>
-        <div><div class="k">背景亮度 BG</div><div class="v" id="hudBg">—</div></div>
+    <!-- 上屏：实时取景 -->
+    <div class="bezel">
+      <div class="screen top-screen">
+        <div class="viewfinder">
+          <canvas id="portrait" width="420" height="520"></canvas>
+          <div class="vf-meta"><span id="camMeta">F8.0 · ISO100 · 1/125s</span><span>●</span></div>
+          <div class="vf-corner vf-c1"></div><div class="vf-corner vf-c2"></div>
+          <div class="af-frame"></div>
+          <div class="vf-corner vf-c3"></div><div class="vf-corner vf-c4"></div>
+          <div class="vf-bar"><span>LIVE</span><span>1:1 CROP</span></div>
+        </div>
+        <div class="lcd-panel">
+          <div class="lcd-eyebrow"><span>取景器读数</span><span>NDS-CAM</span></div>
+          <div class="lcd-readouts">
+            <div class="lcd-cell full">
+              <div class="lcd-k">光型</div>
+              <div class="lcd-v" id="hudPattern">—</div>
+            </div>
+            <div class="lcd-cell">
+              <div class="lcd-k">脸部光比</div>
+              <div class="lcd-v" id="hudRatio" style="font-size:14px">—</div>
+            </div>
+            <div class="lcd-cell">
+              <div class="lcd-k">背景亮度</div>
+              <div class="lcd-v" id="hudBg" style="font-size:14px">—</div>
+              <div class="meter"><i id="bgMeterFill"></i></div>
+            </div>
+          </div>
+          <div class="key-hints">
+            <b>A</b> 快门交片　<b>B</b> 重置灯位<br>
+            <b>十字键 / 方向键</b> 移动选中的灯
+          </div>
+        </div>
       </div>
-      <button class="shutter-btn" id="shootBtn"><span class="dot"></span>快门拍摄 / 交片评审</button>
-      <div class="sub-actions">
-        <button class="link-btn" id="resetBtn">重置本关初始灯位</button>
-        <button class="link-btn" id="clearAllBtn">全部关灯（测试全黑）</button>
-      </div>
-    </section>
+    </div>
 
-    <!-- 中栏：白棚平面图 + 单灯控制 -->
-    <section class="mid-col">
-      <p class="label">Studio Plan · 拖拽灯位 <span class="val">俯视图：上白底 / 下机位</span></p>
-      <div class="plan-box"><canvas id="plan" width="460" height="370"></canvas></div>
-      <div class="plan-foot">
-        <label><input type="checkbox" id="ghostToggle" checked> 显示参考灯位（虚线圆）</label>
-        <span id="planHint">拖动 K / F / R 调整距离与角度</span>
-      </div>
+    <!-- 转轴 -->
+    <div class="hinge">
+      <div class="speaker"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="hinge-logo">BAD·IMAGES</div>
+      <div class="speaker"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
 
-      <div class="l-tabs" id="lightTabs"></div>
-
-      <div class="toggle-row">
-        <span id="lightStateText">L1 主灯已开启</span>
-        <button class="switch-btn" id="onOffBtn">开启 ON</button>
-      </div>
-
-      <div class="ctrl">
-        <div class="ctrl-row"><span>输出功率 Power</span><span class="rv" id="evText"></span></div>
-        <input type="range" id="evRange" min="-5" max="3.5" step="0.5">
-      </div>
-
-      <div class="ctrl">
-        <div class="ctrl-row"><span>灯头高度 Height</span><span class="rv" id="elText"></span></div>
-        <input type="range" id="elRange" min="-10" max="78" step="1">
-      </div>
-
-      <div class="ctrl">
-        <div class="ctrl-row"><span>附件 Modifier</span><span class="rv" id="modHint"></span></div>
-        <div class="mod-grid" id="modGrid"></div>
-      </div>
-
-      <div class="ctrl" style="margin-top:20px;border-top:1px solid #eee;padding-top:14px">
-        <div class="ctrl-row"><span>白棚背景灯功率 BG Lights</span><span class="rv" id="bgEvText"></span></div>
-        <input type="range" id="bgEvRange" min="-3.5" max="3.5" step="0.5">
-        <div class="sub" style="margin-top:6px;color:#999">专打背景纸的灯：推高背景变白，压低变灰黑，不影响脸上的光。</div>
-      </div>
-    </section>
-
-    <!-- 右栏：摄影师需求 + 参考图 + 成绩 -->
-    <section class="right-col">
-      <div class="brief-card">
-        <div class="brief-no" id="briefNo">BRIEF 01 / 04</div>
-        <div class="brief-title" id="briefTitle"></div>
-        <p class="brief-desc" id="briefDesc"></p>
-        <div class="ref-row">
+    <!-- 下屏：触控灯位台 -->
+    <div class="bezel">
+      <div class="screen touch-screen">
+        <div class="tabs" id="briefTabs"></div>
+        <div class="touch-body">
           <div>
-            <div class="ref-thumb"><canvas id="refCanvas" width="420" height="520"></canvas></div>
-            <div class="ref-cap">摄影师给的参考光</div>
+            <div class="plan-box"><canvas id="plan" width="460" height="370"></canvas></div>
+            <div class="plan-foot">
+              <label><input type="checkbox" id="ghostToggle" checked> 参考灯位</label>
+              <span id="planHint">触屏拖动 K / F / R</span>
+            </div>
           </div>
-          <p class="ref-note" id="refNote"></p>
-        </div>
 
-        <div class="score-box">
-          <div class="score-big" id="scoreBig">—<small>/ 100</small></div>
-          <div class="score-state" id="scoreState">摆好灯位后按「快门拍摄」交片，80 分以上过稿。</div>
-          <ul class="tips" id="tips"></ul>
-        </div>
+          <div class="ctrl-panel">
+            <div class="l-tabs" id="lightTabs"></div>
+            <div class="toggle-row">
+              <span id="lightStateText">L1 主灯工作中</span>
+              <button class="switch-btn" id="onOffBtn">开启 ON</button>
+            </div>
 
-        <div class="last-shot" id="lastShot">
-          <img id="lastImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="上一张成片">
-          <div class="recipe" id="recipeText"></div>
-          <div class="dl-row">
-            <button class="link-btn" id="dlPhotoBtn">↓ 下载照片 JPEG</button>
-            <button class="link-btn" id="dlCardBtn">↓ 下载灯位卡 PNG</button>
-            <button class="link-btn" id="copyRecipeBtn">复制文字灯位</button>
+            <div class="ctrl">
+              <div class="ctrl-row"><span>功率</span><span class="rv" id="evText"></span></div>
+              <input type="range" id="evRange" min="-5" max="3.5" step="0.5">
+            </div>
+
+            <div class="ctrl">
+              <div class="ctrl-row"><span>灯头高度</span><span class="rv" id="elText"></span></div>
+              <input type="range" id="elRange" min="-10" max="78" step="1">
+            </div>
+
+            <div class="ctrl">
+              <div class="ctrl-row"><span>附件</span><span class="rv" id="modHint" style="font-family:inherit;font-weight:400"></span></div>
+              <div class="mod-grid" id="modGrid"></div>
+            </div>
+
+            <div class="ctrl" style="border-top:1px dashed #d6d4cc;padding-top:7px">
+              <div class="ctrl-row"><span>背景灯</span><span class="rv" id="bgEvText"></span></div>
+              <input type="range" id="bgEvRange" min="-3.5" max="3.5" step="0.5">
+              <div style="font-size:10.5px;color:#8a887f;margin-top:1px">专打背景纸，不影响脸上的光</div>
+            </div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+
+    <!-- 实体十字键与 A/B 键 -->
+    <div class="deck">
+      <div class="dpad" aria-label="方向键">
+        <button class="dp-btn dp-u" data-dir="up" aria-label="上移">▲</button>
+        <div class="dp-c"></div>
+        <button class="dp-btn dp-l" data-dir="left" aria-label="左移">◀</button>
+        <button class="dp-btn dp-r" data-dir="right" aria-label="右移">▶</button>
+        <button class="dp-btn dp-d" data-dir="down" aria-label="下移">▼</button>
+      </div>
+      <div class="deck-mid">
+        <div>移动选中灯位</div>
+        <button class="clear-pill" id="clearAllBtn">全部关灯</button>
+      </div>
+      <div class="ab-wrap">
+        <div class="ab-item">
+          <button class="round-btn b-btn" id="resetBtn" title="重置本关初始灯位">B</button>
+          <div class="ab-cap">重置</div>
+        </div>
+        <div class="ab-item" style="margin-top:-12px">
+          <button class="round-btn a-btn" id="shootBtn" title="快门拍摄 / 交片评审">A</button>
+          <div class="ab-cap">快门</div>
+        </div>
+      </div>
+    </div>
   </div>
+
+  <!-- 右侧关卡卡 -->
+  <aside class="side-card">
+    <div class="brief-no" id="briefNo">BRIEF 01 / 04</div>
+    <div class="brief-title" id="briefTitle"></div>
+    <p class="brief-desc" id="briefDesc"></p>
+
+    <div class="ref-row">
+      <div>
+        <div class="ref-thumb"><canvas id="refCanvas" width="420" height="520"></canvas></div>
+        <div class="ref-cap">参考光</div>
+      </div>
+      <p class="ref-note" id="refNote"></p>
+    </div>
+
+    <div class="score-box">
+      <div class="lcd-score">
+        <div class="score-big" id="scoreBig">—<small>/ 100</small></div>
+        <div class="score-state" id="scoreState">摆好灯位后按 A 键交片，80 分以上过稿。</div>
+      </div>
+      <ul class="tips" id="tips"></ul>
+    </div>
+
+    <div class="last-shot" id="lastShot">
+      <div class="last-grid">
+        <img id="lastImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="上一张成片">
+        <div class="recipe" id="recipeText"></div>
+      </div>
+      <div class="dl-row">
+        <button class="link-btn" id="dlPhotoBtn">下载照片</button>
+        <button class="link-btn" id="dlCardBtn">灯位卡</button>
+        <button class="link-btn" id="copyRecipeBtn">复制参数</button>
+      </div>
+    </div>
+  </aside>
 </div>
 
 <script>
@@ -661,13 +774,15 @@
 
   function drawPlan(){
     pctx.clearRect(0,0,PW,PH);
-    pctx.fillStyle = '#fafafa'; pctx.fillRect(0,0,PW,PH);
+    pctx.fillStyle = '#f5f4ee'; pctx.fillRect(0,0,PW,PH);
+    pctx.fillStyle = '#e2e0d7';
+    for(var gx=14; gx<PW; gx+=20){ for(var gy=44; gy<PH-30; gy+=20){ pctx.fillRect(gx, gy, 2, 2); } }
 
     // 背景布
-    pctx.fillStyle = '#ececec'; pctx.fillRect(26, 30, PW-52, 7);
-    pctx.fillStyle = '#9a9a9a'; pctx.font = '10px Helvetica, Arial, sans-serif';
+    pctx.fillStyle = '#d4d2c8'; pctx.fillRect(26, 30, PW-52, 6);
+    pctx.fillStyle = '#6f6d66'; pctx.font = 'bold 12px Tahoma, "PingFang SC", sans-serif';
     pctx.textAlign = 'left';
-    pctx.fillText('白棚背景 BACKDROP', 26, 22);
+    pctx.fillText('背景布', 26, 22);
 
     // 相机视角扇形
     var camX = PW/2, camY = PH - 26;
@@ -717,17 +832,17 @@
       pctx.save();
       pctx.beginPath(); pctx.arc(l.lx, l.ly, 14, 0, Math.PI*2);
       if(!l.on){ pctx.fillStyle = '#f3f3f3'; pctx.fill(); pctx.strokeStyle = '#cccccc'; }
-      else if(sel){ pctx.fillStyle = '#111111'; pctx.fill(); pctx.strokeStyle = '#111111'; }
+      else if(sel){ pctx.fillStyle = '#2b5acb'; pctx.fill(); pctx.strokeStyle = '#1e3f8f'; }
       else { pctx.fillStyle = '#ffffff'; pctx.fill(); pctx.strokeStyle = '#111111'; }
       pctx.lineWidth = 1.4; pctx.stroke();
 
       pctx.fillStyle = (l.on && sel) ? '#ffffff' : (l.on ? '#111111' : '#aaaaaa');
-      pctx.font = 'bold 11px Helvetica, Arial'; pctx.textAlign = 'center'; pctx.textBaseline = 'middle';
+      pctx.font = 'bold 12px Tahoma, Arial'; pctx.textAlign = 'center'; pctx.textBaseline = 'middle';
       pctx.fillText(l.short, l.lx, l.ly + 0.5);
       if(sel){
         pctx.textBaseline = 'alphabetic';
         pctx.fillStyle = '#111111'; pctx.font = '10px Helvetica, Arial';
-        pctx.fillText((l.ev>0?'+':'') + l.ev.toFixed(1) + 'EV', l.lx, l.ly + 27);
+        pctx.fillText((l.ev>0?'+':'') + l.ev.toFixed(1) + 'EV', l.lx, l.ly + 29);
       }
       pctx.restore();
     });
@@ -740,7 +855,7 @@
     pctx.beginPath(); pctx.moveTo(MX, MY+5); pctx.lineTo(MX, MY+11); pctx.stroke();
     pctx.beginPath(); pctx.moveTo(MX-3.5, MY+8); pctx.lineTo(MX, MY+12); pctx.lineTo(MX+3.5, MY+8); pctx.stroke();
     pctx.fillStyle = '#555'; pctx.font = '10.5px Helvetica, Arial'; pctx.textAlign = 'center';
-    pctx.fillText('模特 MODEL', MX, MY - 23);
+    pctx.font = 'bold 11px Tahoma, "PingFang SC", sans-serif'; pctx.fillText('模特', MX, MY - 23);
     pctx.restore();
 
     // 相机图标
@@ -751,7 +866,7 @@
     pctx.fillStyle = '#111';
     pctx.beginPath(); pctx.arc(camX, camY, 5.5, 0, Math.PI*2); pctx.fill();
     pctx.fillStyle = '#555'; pctx.font = '10px Helvetica, Arial'; pctx.textAlign = 'center';
-    pctx.fillText('CAMERA 机位', camX, camY - 15);
+    pctx.font = '11px Tahoma, "PingFang SC", sans-serif'; pctx.fillText('机位', camX, camY - 14);
     pctx.restore();
   }
 
@@ -828,7 +943,7 @@
       btns[j].className = 'mod-btn' + (btns[j].getAttribute('data-mod')===cur.mod ? ' on' : '');
     }
     var m = MODS[cur.mod];
-    document.getElementById('modHint').textContent = m.wrap > 0.6 ? '影软 · 包络大' : (m.sharp > 0.7 ? '影硬 · 反差高' : '中等软硬');
+    document.getElementById('modHint').textContent = cur.mod==='soft' ? '影软' : (cur.mod==='strip' ? '窄柔' : (cur.mod==='std' ? '中硬' : '硬光'));
   }
 
   // 平面图拖拽
@@ -959,6 +1074,7 @@
     var r = lastStats.ratio;
     document.getElementById('hudRatio').textContent = r < 1.2 ? '约 1 : 1（柔）' : ('1 : ' + r.toFixed(1));
     document.getElementById('hudBg').textContent = Math.round(clamp(lastStats.bgLum,0,1)*100) + '%';
+    var mf = document.getElementById('bgMeterFill'); if(mf) mf.style.width = Math.round(clamp(lastStats.bgLum,0,1)*100) + '%';
   }
 
   var renderPending = false;
@@ -981,7 +1097,7 @@
     names.forEach(function(n, i){
       var b = document.createElement('button');
       b.className = 'tab' + (i===briefIdx ? ' on' : '') + (passed[i] && i<4 ? ' done' : '');
-      b.textContent = (passed[i] && i<4 ? '✓ ' : '') + n;
+      b.textContent = (passed[i] && i<4 ? '★ ' : '') + n;
       b.addEventListener('click', function(){ loadBrief(i); });
       el.appendChild(b);
     });
@@ -1013,7 +1129,7 @@
       document.getElementById('refNote').textContent = b.note;
       document.getElementById('scoreBig').innerHTML = '—<small>/ 100</small>';
       document.getElementById('scoreState').className = 'score-state';
-      document.getElementById('scoreState').textContent = '摆好灯位后按「快门拍摄」交片，80 分以上过稿。';
+      document.getElementById('scoreState').textContent = '摆好灯位后按 A 键交片，80 分以上过稿。';
       document.getElementById('tips').innerHTML = '';
     } else {
       lights = stateFromTarget();
@@ -1199,6 +1315,28 @@
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(txt).then(function(){ toast('文字灯位已复制，可直接发给灯光助理'); }, function(){ selectRecipe(); toast('浏览器拦截了自动复制，文字已全选，按 Ctrl/Cmd+C 复制'); });
     } else { selectRecipe(); toast('当前浏览器不支持一键复制，文字已全选，按 Ctrl/Cmd+C 复制'); }
+  });
+
+  /* ================= 掌机十字键 / 键盘方向键 ================= */
+  function nudgeLight(dir){
+    var l = lights[selectedLight]; if(!l) return;
+    var step = 7;
+    if(dir==='left') l.lx -= step;
+    if(dir==='right') l.lx += step;
+    if(dir==='up') l.ly -= step;
+    if(dir==='down') l.ly += step;
+    l.lx = clamp(l.lx, 22, PW-22);
+    l.ly = clamp(l.ly, 46, PH-32);
+    drawPlan(); requestRender();
+  }
+  document.querySelectorAll('.dp-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){ nudgeLight(btn.getAttribute('data-dir')); });
+  });
+  document.addEventListener('keydown', function(e){
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if(tag === 'INPUT' || tag === 'TEXTAREA') return;
+    var map = {ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down'};
+    if(map[e.key]){ e.preventDefault(); nudgeLight(map[e.key]); }
   });
 
   /* ================= 启动 ================= */
