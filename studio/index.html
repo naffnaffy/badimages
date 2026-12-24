@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>White Studio — Badimages</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:#fff;color:#111;
+    font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Noto Sans SC",sans-serif;
+    font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
+    padding:clamp(22px,4vw,56px) clamp(18px,4vw,64px) 80px;
+  }
+  .wrap{max-width:1360px;margin:0 auto}
+  button,input{font:inherit}
+
+  /* 页头与导航（与主站一致） */
+  header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  h1{font-size:13px;font-weight:500;letter-spacing:.06em;margin:0}
+  h1 a{color:#111;text-decoration:none}
+  .nav{display:flex;gap:22px;font-size:11px;letter-spacing:.06em}
+  .nav a{color:#9a9a9a;text-decoration:none;transition:color .3s}
+  .nav a:hover,.nav a.on{color:#111}
+
+  .sub{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+  .sub p{margin:0;font-size:12px;color:#9a9a9a}
+  .back{font-size:12px;color:#9a9a9a;text-decoration:none}
+  .back:hover{color:#111}
+
+  /* 命题标签 */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:clamp(22px,3vw,34px)}
+  .tab{border:1px solid #e6e6e6;background:#fff;color:#666;padding:7px 13px;font-size:12px;cursor:pointer;border-radius:0;transition:all .2s}
+  .tab:hover{border-color:#999;color:#111}
+  .tab.on{background:#111;border-color:#111;color:#fff}
+  .tab.done:not(.on){border-color:#bbb;color:#111}
+
+  /* 三栏布局 */
+  .layout{display:grid;grid-template-columns:minmax(280px,420px) minmax(320px,460px) minmax(280px,1fr);gap:clamp(22px,3vw,44px);align-items:start}
+  @media(max-width:1180px){.layout{grid-template-columns:1fr 1fr}.right-col{grid-column:1 / -1}}
+  @media(max-width:760px){.layout{grid-template-columns:1fr}}
+
+  .label{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#9a9a9a;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+  .label span.val{color:#111;letter-spacing:.04em;text-transform:none;font-size:11.5px}
+
+  /* 预览画面 */
+  .shot-box{position:relative;background:#f4f3f1;overflow:hidden}
+  .shot-box canvas{display:block;width:100%;height:auto}
+  #studioFlash{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:90}
+  .hud{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .hud div{border-top:1px solid #ededed;padding-top:8px}
+  .hud .k{font-size:10.5px;color:#a8a8a8;letter-spacing:.06em}
+  .hud .v{font-size:13px;color:#111;margin-top:2px}
+  .shutter-btn{width:100%;margin-top:18px;background:#111;color:#fff;border:0;padding:15px 18px;font-size:13px;letter-spacing:.14em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .2s}
+  .shutter-btn:hover{background:#333}
+  .shutter-btn .dot{width:11px;height:11px;border-radius:50%;background:#fff;display:inline-block}
+  .sub-actions{display:flex;gap:16px;margin-top:12px;font-size:11.5px}
+  .link-btn{background:none;border:0;padding:0;color:#9a9a9a;cursor:pointer;font-size:11.5px;text-decoration:none}
+  .link-btn:hover{color:#111}
+
+  /* 平面图 */
+  .plan-box{position:relative;background:#fafafa;border:1px solid #eeeeee}
+  .plan-box canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+  .plan-box canvas:active{cursor:grabbing}
+  .plan-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11.5px;color:#9a9a9a}
+  .plan-foot label{cursor:pointer;display:flex;align-items:center;gap:6px;user-select:none}
+
+  .l-tabs{display:flex;gap:8px;margin-top:22px}
+  .l-tab{flex:1;padding:8px 4px;border:1px solid #e6e6e6;background:#fff;font-size:11.5px;cursor:pointer;color:#666;white-space:nowrap}
+  .l-tab.on{border-color:#111;color:#111;font-weight:500}
+  .l-tab .off-tag{color:#bbb;font-size:10.5px;margin-left:4px}
+
+  .ctrl{margin-top:16px}
+  .ctrl-row{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin-bottom:6px}
+  .ctrl-row .rv{color:#666;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:#111;cursor:pointer;margin:4px 0}
+
+  .mod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+  .mod-btn{border:1px solid #e6e6e6;background:#fff;padding:8px 2px;font-size:12px;color:#666;cursor:pointer}
+  .mod-btn.on{background:#111;border-color:#111;color:#fff}
+
+  .toggle-row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12px}
+  .switch-btn{border:1px solid #d8d8d8;background:#fff;padding:5px 14px;font-size:11.5px;cursor:pointer;color:#111;min-width:76px}
+  .switch-btn.off{color:#999;background:#fafafa}
+
+  /* 右栏：命题与评分 */
+  .brief-card{border-top:1px solid #111;padding-top:14px}
+  .brief-no{font-size:11px;letter-spacing:.14em;color:#9a9a9a;text-transform:uppercase}
+  .brief-title{font-size:20px;font-weight:500;margin:4px 0 10px;letter-spacing:-.01em}
+  .brief-desc{font-size:13px;line-height:1.75;color:#444;margin:0 0 16px}
+  .ref-row{display:flex;gap:16px;align-items:flex-start}
+  .ref-thumb{width:112px;flex-shrink:0;background:#f4f4f4}
+  .ref-thumb canvas{display:block;width:100%;height:auto}
+  .ref-cap{font-size:11px;color:#a8a8a8;margin-top:5px}
+  .ref-note{font-size:11.5px;color:#888;line-height:1.75;flex:1}
+
+  .score-box{margin-top:22px;padding-top:16px;border-top:1px solid #eeeeee}
+  .score-big{font-size:40px;font-weight:300;line-height:1;letter-spacing:-.03em;color:#111}
+  .score-big small{font-size:13px;color:#aaa;font-weight:400;margin-left:8px;letter-spacing:0}
+  .score-state{font-size:12px;margin-top:6px;color:#9a9a9a}
+  .score-state.pass{color:#111;font-weight:500}
+  .tips{margin:12px 0 0;padding:0;list-style:none;font-size:12.5px;color:#555;line-height:1.7}
+  .tips li{margin-bottom:6px;padding-left:14px;position:relative}
+  .tips li::before{content:"—";position:absolute;left:0;color:#ccc}
+
+  .last-shot{margin-top:24px;padding-top:16px;border-top:1px solid #eeeeee;display:none}
+  .last-shot.show{display:block}
+  .last-shot img{width:100%;display:block;background:#f4f4f4}
+  .recipe{font-size:11px;line-height:1.8;color:#666;margin:10px 0;white-space:pre-line}
+  .dl-row{display:flex;gap:14px;flex-wrap:wrap}
+
+  #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#111;color:#fff;padding:10px 18px;font-size:12px;letter-spacing:.06em;opacity:0;pointer-events:none;transition:all .25s;z-index:95}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div id="studioFlash"></div>
+<div id="toast"></div>
+
+<div class="wrap">
+  <header>
+    <h1><a href="../">Badimages</a></h1>
+    <nav class="nav">
+      <a href="../">Badimages</a>
+      <a href="../#bio">Bio</a>
+      <a class="on" href="./">Studio</a>
+    </nav>
+  </header>
+
+  <div class="sub">
+    <p>White Studio — Lighting Game · 白棚打光小游戏</p>
+    <a class="back" href="../">← Back to portfolio</a>
+  </div>
+
+  <div class="tabs" id="briefTabs"></div>
+
+  <div class="layout">
+    <!-- 左栏：实拍预览 -->
+    <section class="left-col">
+      <p class="label">Live Preview <span class="val" id="camMeta">f/8 · ISO 100 · 1/125s</span></p>
+      <div class="shot-box"><canvas id="portrait" width="420" height="520"></canvas></div>
+      <div class="hud">
+        <div><div class="k">光型 Pattern</div><div class="v" id="hudPattern">—</div></div>
+        <div><div class="k">脸部光比 Ratio</div><div class="v" id="hudRatio">—</div></div>
+        <div><div class="k">背景亮度 BG</div><div class="v" id="hudBg">—</div></div>
+      </div>
+      <button class="shutter-btn" id="shootBtn"><span class="dot"></span>快门拍摄 / 交片评审</button>
+      <div class="sub-actions">
+        <button class="link-btn" id="resetBtn">重置本关初始灯位</button>
+        <button class="link-btn" id="clearAllBtn">全部关灯（测试全黑）</button>
+      </div>
+    </section>
+
+    <!-- 中栏：白棚平面图 + 单灯控制 -->
+    <section class="mid-col">
+      <p class="label">Studio Plan · 拖拽灯位 <span class="val">俯视图：上白底 / 下机位</span></p>
+      <div class="plan-box"><canvas id="plan" width="460" height="370"></canvas></div>
+      <div class="plan-foot">
+        <label><input type="checkbox" id="ghostToggle" checked> 显示参考灯位（虚线圆）</label>
+        <span id="planHint">拖动 K / F / R 调整距离与角度</span>
+      </div>
+
+      <div class="l-tabs" id="lightTabs"></div>
+
+      <div class="toggle-row">
+        <span id="lightStateText">L1 主灯已开启</span>
+        <button class="switch-btn" id="onOffBtn">开启 ON</button>
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-row"><span>输出功率 Power</span><span class="rv" id="evText"></span></div>
+        <input type="range" id="evRange" min="-5" max="3.5" step="0.5">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-row"><span>灯头高度 Height</span><span class="rv" id="elText"></span></div>
+        <input type="range" id="elRange" min="-10" max="78" step="1">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-row"><span>附件 Modifier</span><span class="rv" id="modHint"></span></div>
+        <div class="mod-grid" id="modGrid"></div>
+      </div>
+
+      <div class="ctrl" style="margin-top:20px;border-top:1px solid #eee;padding-top:14px">
+        <div class="ctrl-row"><span>白棚背景灯功率 BG Lights</span><span class="rv" id="bgEvText"></span></div>
+        <input type="range" id="bgEvRange" min="-3.5" max="3.5" step="0.5">
+        <div class="sub" style="margin-top:6px;color:#999">专打背景纸的灯：推高背景变白，压低变灰黑，不影响脸上的光。</div>
+      </div>
+    </section>
+
+    <!-- 右栏：摄影师需求 + 参考图 + 成绩 -->
+    <section class="right-col">
+      <div class="brief-card">
+        <div class="brief-no" id="briefNo">BRIEF 01 / 04</div>
+        <div class="brief-title" id="briefTitle"></div>
+        <p class="brief-desc" id="briefDesc"></p>
+        <div class="ref-row">
+          <div>
+            <div class="ref-thumb"><canvas id="refCanvas" width="420" height="520"></canvas></div>
+            <div class="ref-cap">摄影师给的参考光</div>
+          </div>
+          <p class="ref-note" id="refNote"></p>
+        </div>
+
+        <div class="score-box">
+          <div class="score-big" id="scoreBig">—<small>/ 100</small></div>
+          <div class="score-state" id="scoreState">摆好灯位后按「快门拍摄」交片，80 分以上过稿。</div>
+          <ul class="tips" id="tips"></ul>
+        </div>
+
+        <div class="last-shot" id="lastShot">
+          <img id="lastImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="上一张成片">
+          <div class="recipe" id="recipeText"></div>
+          <div class="dl-row">
+            <button class="link-btn" id="dlPhotoBtn">↓ 下载照片 JPEG</button>
+            <button class="link-btn" id="dlCardBtn">↓ 下载灯位卡 PNG</button>
+            <button class="link-btn" id="copyRecipeBtn">复制文字灯位</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================= 附件参数 ================= */
+  var MODS = {
+    soft:  { name:'柔光箱', en:'Softbox',     wrap:0.30, sharp:0.26, spec:0.40, spread:0.95, cone:0.95 },
+    std:   { name:'标准罩', en:'Reflector',   wrap:0.09, sharp:0.80, spec:0.95, spread:0.30, cone:0.62 },
+    bare:  { name:'裸灯',   en:'Bare Bulb',   wrap:0.02, sharp:1.08, spec:1.45, spread:0.24, cone:1.25 },
+    strip: { name:'条形柔光箱', en:'Stripbox', wrap:0.18, sharp:0.52, spec:0.68, spread:0.35, cone:0.42 }
+  };
+  var MOD_KEYS = ['soft','std','bare','strip'];
+
+  /* ================= 四个命题 ================= */
+  var MX = 230, MY = 185, DSCALE = 170; // 平面图模特位置与距离比例
+  function posFromAzDist(azDeg, distM){
+    var a = azDeg * Math.PI/180;
+    var dp = (distM - 0.5) / 3.5 * DSCALE;
+    return { lx: MX + Math.sin(a)*dp, ly: MY + Math.cos(a)*dp };
+  }
+  function mkLight(id, label, short, on, az, distM, el, ev, mod){
+    var p = posFromAzDist(az, distM);
+    return { id:id, label:label, short:short, on:on, lx:p.lx, ly:p.ly, el:el, ev:ev, mod:mod };
+  }
+
+  var BRIEFS = [
+    {
+      no:'BRIEF 01 / 04', shortName:'蝴蝶光', title:'蝴蝶光 · Paramount Beauty',
+      initBg:0, targetBg:2.0,
+      desc:'客户要一张干净的美妆肖像：主灯从正前方偏高处打下来，鼻下留一道对称的小阴影；辅灯轻轻把暗部托起来，白棚背景要亮白通透，别灰扑扑的。',
+      note:'参考图主灯用了柔光箱，位置正、略高。辅灯功率比主灯低一些；白底靠下面的「背景灯功率」推高，拉到 90% 以上。',
+      init:[
+        {on:true, az:-18, distM:1.7, el:24, ev:0, mod:'soft'},
+        {on:true, az:30,  distM:2.2, el:16, ev:-0.5, mod:'std'},
+        {on:false, az:0,  distM:1.4, el:30, ev:2, mod:'soft'}
+      ],
+      target:[
+        mkLight(0,'L1 主灯','K', true,   0, 1.6, 42,  0.8, 'soft'),
+        mkLight(1,'L2 辅灯','F', true,  -6, 2.1, 18, -1.0, 'soft'),
+        mkLight(2,'L3 轮廓灯','R', false, 0, 1.3, 25, 2.0, 'std')
+      ]
+    },
+    {
+      no:'BRIEF 02 / 04', shortName:'伦勃朗', title:'伦勃朗光 · Rembrandt',
+      initBg:1.0, targetBg:-1.0,
+      desc:'这组要戏剧性：主灯移到模特侧前方 45° 左右、灯头抬高，让亮部一侧的脸颊受光，背光一侧脸颊留一块倒三角的亮斑。辅灯别开亮，背景压成中灰，突出人物反差。',
+      note:'主灯附件建议标准罩或裸灯这类硬一点的光，阴影边缘才清楚。左 45° 或右 45° 都可以（镜像灯位同样算对）。',
+      init:[
+        {on:true, az:-15, distM:1.8, el:20, ev:0.5, mod:'soft'},
+        {on:true, az:25,  distM:2.0, el:20, ev:0, mod:'soft'},
+        {on:false, az:0,  distM:1.3, el:30, ev:2, mod:'std'}
+      ],
+      target:[
+        mkLight(0,'L1 主灯','K', true, -45, 1.5, 40, 1.0, 'std'),
+        mkLight(1,'L2 辅灯','F', false, 30, 2.0, 20, -3.0, 'soft'),
+        mkLight(2,'L3 轮廓灯','R', false, 0, 1.3, 25, 2.0, 'std')
+      ]
+    },
+    {
+      no:'BRIEF 03 / 04', shortName:'硬光白底', title:'硬光时尚 · Hard White',
+      initBg:0.5, targetBg:3.0,
+      desc:'要硬朗的时装片质感：主灯用裸灯直打，侧上方切下来的影子要锐利、边缘清楚。白棚背景要打爆成纯白——背景白不白全靠背景灯功率往上推。',
+      note:'L3 这盏灯放在后侧方当轮廓光用，把人物边缘从纯白背景里勾出来；背景纯白用下方「背景灯功率」打到顶附近。',
+      init:[
+        {on:true, az:25,  distM:1.6, el:30, ev:0, mod:'std'},
+        {on:true, az:-35, distM:2.0, el:20, ev:-1, mod:'soft'},
+        {on:false, az:0,  distM:1.0, el:20, ev:2, mod:'std'}
+      ],
+      target:[
+        mkLight(0,'L1 主灯','K', true, 58, 1.7, 36,  1.5, 'bare'),
+        mkLight(1,'L2 辅灯','F', false, -30, 2.0, 20, -3.0, 'soft'),
+        mkLight(2,'L3 轮廓灯','R', true, -135, 1.5, 34, 1.5, 'std')
+      ]
+    },
+    {
+      no:'BRIEF 04 / 04', shortName:'轮廓光', title:'双轮廓光 · Hair & Rim',
+      initBg:0, targetBg:-2.0,
+      desc:'最后拍一张氛围片：压暗背景，只给脸留一点柔和补光，重点让模特身后两侧两盏灯把发丝和肩膀勾出明亮轮廓边。',
+      note:'背景灯功率拉到负值（压暗背景），正面的柔光箱补光功率别太高；背后两盏灯对称放在 ±135° 左右、功率推高。',
+      init:[
+        {on:true, az:0,   distM:1.5, el:30, ev:0, mod:'std'},
+        {on:true, az:65,  distM:1.5, el:25, ev:0, mod:'soft'},
+        {on:true, az:-65, distM:1.5, el:25, ev:0, mod:'soft'}
+      ],
+      target:[
+        mkLight(0,'L1 主灯','K', true,   8, 2.2, 20,  0.0, 'soft'),
+        mkLight(1,'L2 辅灯','F', true, 138, 1.5, 30,  2.3, 'soft'),
+        mkLight(2,'L3 轮廓灯','R', true, -138, 1.5, 30, 2.3, 'soft')
+      ]
+    }
+  ];
+  // 第 4 关参考灯位 L3 用独立坐标即可（上面 mkLight 按角度生成）
+
+  var FREE_BRIEF = {
+    no:'FREE STUDIO', shortName:'自由打光', title:'自由模式 · 自己当灯光师',
+    desc:'不评分、不限灯位，四盏灯（三盏可控灯位）随便摆、附件随便换。调到满意按下快门，照片和灯位卡都可以直接下载。',
+    note:'小提示：想压白背景就把灯靠近上面的背景布；想打轮廓光就放到模特身后两侧，灯头抬高 30° 左右。'
+  };
+
+  /* ================= 程序化人像高度场与材质 ================= */
+  var W = 420, H = 520, N = W * H;
+  var FX = 210, FY = 206;
+  var Hg = new Float32Array(N), NX = new Float32Array(N), NY = new Float32Array(N), NZ = new Float32Array(N);
+  var ALB = new Float32Array(N), SPEC = new Float32Array(N), AO = new Float32Array(N), TYP = new Uint8Array(N);
+  var GR = new Float32Array(N), BGSP = new Float32Array(N);
+
+  function gauss(x){ return Math.exp(-x*x); }
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+
+  function faceHalfW(dx, dy){
+    var t = dy / 112;
+    if(t < -1 || t > 1) return -1;
+    var e = Math.sqrt(Math.max(0, 1 - t*t));
+    var taper = t > 0 ? (1 - 0.24*t) : 1;
+    return 82 * e * taper;
+  }
+
+  function buildGeometry(){
+    var seed = 1234567;
+    function rnd(){ seed = (seed*1664525 + 1013904223) >>> 0; return seed/4294967296; }
+
+    for(var y=0;y<H;y++){
+      for(var x=0;x<W;x++){
+        var i = y*W + x;
+        var dx = x - FX, dy = y - FY, adx = Math.abs(dx);
+        GR[i] = (rnd() - 0.5) * 0.055;
+        BGSP[i] = 1 - 0.16*Math.pow((x - W/2)/(W/2), 2) - 0.10*Math.max(0, (y - H*0.65)/(H*0.35));
+        var h = 0, alb = 0.85, typ = 0, spec = 0.02;
+
+        // 1. 衣服（深色针织上衣）
+        var shirtTop = FY + 136 + 0.0022*dx*dx + 6*gauss(dx/38);
+        if(y >= shirtTop){
+          var fade = clamp((y - shirtTop)/9, 0, 1);
+          var sh = 12 + 15*gauss((adx-72)/62) * gauss((y-FY-205)/78) + 0.85*Math.sin(x*0.09 + y*0.05);
+          h = sh*fade; alb = 0.165; typ = 3; spec = 0.015;
+        }
+
+        // 2. 脖子（圆柱体，在下巴下方）
+        var nw = 42 + Math.max(0, y - (FY+95))*0.07;
+        if(y >= FY+92 && y <= FY+176 && adx < nw){
+          var nh = -2 + 13*Math.sqrt(Math.max(0, 1 - (dx/nw)*(dx/nw)));
+          if(nh > h){ h = nh; alb = 0.76; typ = 1; spec = 0.05; }
+        }
+
+        // 3. 头发（头顶与两侧轮廓，后置于脸部）
+        var hairEll = 1 - (dx/97)*(dx/97) - ((y-(FY-10))/117)*((y-(FY-10))/117);
+        var hairlineY = FY - 66 + 0.0038*dx*dx;
+        var sideHairBottom = FY + 48 - 0.002*dx*dx;
+        if(hairEll > 0){
+          var outerSide = (adx > faceHalfW(dx, Math.max(-111, Math.min(111, dy))) - 1.5 && dy < 62 && y < sideHairBottom);
+          var aboveHairline = (y < hairlineY);
+          // 两侧鬓角外扩
+          if((aboveHairline || outerSide) && (aboveHairline || y > hairlineY - 20)){
+            // 不允许头顶中心以外越界
+            var hh = 25*Math.sqrt(Math.max(0, hairEll)) + 0.25*Math.sin(dx*0.36 + y*0.09);
+            if(hh > h){
+              h = hh; alb = 0.115 + 0.012*Math.sin(x*1.3 + y*0.5); typ = 2; spec = 0.34;
+            }
+          }
+        }
+
+        // 4. 脸部主体与五官
+        var fw = faceHalfW(dx, dy);
+        if(fw > 0 && adx <= fw){
+          var dome = 22 * Math.sqrt(Math.max(0, 1 - (dx/84)*(dx/84) - (dy/112)*(dy/112)));
+          var fh = dome;
+          // 眉弓
+          fh += 3.2 * gauss((dy+34)/7) * gauss(dx/55);
+          // 眼窝与眼球
+          var eyeD = Math.pow((adx-31)/15, 2) + Math.pow((dy+21)/10.5, 2);
+          fh -= 6.2 * Math.exp(-eyeD);
+          fh += 4.3 * gauss((adx-31)/9.5) * gauss((dy+21)/6.8);
+          // 鼻梁、鼻头、鼻翼
+          if(dy > -34 && dy < 30){
+            var tN = (dy+34)/64;
+            var wN = 7.2 + 2.5*tN;
+            fh += (5 + 13*tN) * gauss(dx/wN);
+          }
+          fh += 6.5 * gauss(dx/10.5) * gauss((dy-27)/8.5);
+          fh += 3.4 * gauss((adx-13)/6) * gauss((dy-29)/5.2);
+          fh -= 2.4 * gauss(dx/12) * gauss((dy-37)/3.2); // 人中
+          // 颧骨
+          fh += 4.2 * gauss((adx-46)/20) * gauss((dy-1)/18);
+          // 嘴唇
+          fh += 3.6 * gauss(dx/19) * gauss((dy-57)/4.8);
+          fh += 4.2 * gauss(dx/16) * gauss((dy-67)/5.2);
+          fh -= 2.4 * gauss(dx/19) * gauss((dy-62)/2.0);
+          fh -= 1.8 * gauss(dx/14) * gauss((dy-78)/3.2);
+          // 下巴
+          fh += 4.8 * gauss(dx/23) * gauss((dy-92)/13);
+
+          h = fh; alb = 0.86; typ = 1; spec = 0.05;
+
+          // 眉毛
+          if(adx >= 14 && adx <= 52){
+            var browY = -34.5 + 0.017*Math.pow(adx-32, 2);
+            var bMask = gauss((dy-browY)/2.9) * clamp((adx-14)/6,0,1) * clamp((52-adx)/6,0,1);
+            alb = alb*(1-bMask) + 0.30*bMask;
+          }
+          // 眼睛：眼白、虹膜、瞳孔、上眼线
+          var ex = adx - 31, ey = dy + 21;
+          var lidH = 5.6 * Math.sqrt(Math.max(0, 1 - (ex/12)*(ex/12)));
+          if(Math.abs(ey) < lidH && Math.abs(ex) < 12){
+            typ = 4; alb = 0.87; spec = 0.95;
+            var irD = Math.sqrt(ex*ex + ey*ey);
+            if(irD < 7.2){ alb = 0.24; spec = 1.2; }
+            if(irD < 3.3){ alb = 0.03; spec = 1.2; }
+            if(ey < -lidH + 1.6){ alb = 0.18; spec = 0.15; }
+            h += 1.4 * (1 - (ex/12)*(ex/12)); // 角膜微凸
+          }
+          // 鼻孔小暗点
+          if(gauss((adx-7.8)/2.8)*gauss((dy-31)/2.4) > 0.5){ alb *= 0.68; }
+          // 唇色与唇线
+          if(adx < 21){
+            var upper = gauss((dy-58)/4.6) * gauss(dx/18.5);
+            var lower = gauss((dy-67)/5.0) * gauss(dx/16.5);
+            var lipMask = Math.max(upper, lower);
+            if(lipMask > 0.25){
+              alb = alb*(1-lipMask*0.55) + 0.74*(lipMask*0.55);
+              spec = Math.max(spec, 0.13*lipMask);
+            }
+            var mLine = gauss((dy-62.5)/1.1) * gauss(dx/18);
+            alb = alb*(1-mLine*0.32) + 0.38*(mLine*0.32);
+          }
+          // 鼻翼侧影轻微色深
+          alb *= (1 - 0.05*gauss((adx-16)/3)*gauss((dy-24)/8));
+        }
+
+        Hg[i] = h; ALB[i] = alb; TYP[i] = typ; SPEC[i] = spec;
+      }
+    }
+
+    // 法线
+    for(var y2=1;y2<H-1;y2++){
+      for(var x2=1;x2<W-1;x2++){
+        var j = y2*W + x2;
+        var gx = (Hg[j+1]-Hg[j-1])*0.5;
+        var gy = (Hg[j+W]-Hg[j-W])*0.5;
+        var nx = -gx*1.2, ny = -gy*1.2, nz = 1;
+        var len = Math.sqrt(nx*nx + ny*ny + nz*nz);
+        NX[j]=nx/len; NY[j]=ny/len; NZ[j]=nz/len;
+      }
+    }
+    for(var x3=0;x3<W;x3++){ var t1=x3, t2=(H-1)*W+x3; NX[t1]=0;NY[t1]=0;NZ[t1]=1;NX[t2]=0;NY[t2]=0;NZ[t2]=1; }
+
+    // 环境光遮蔽（眼窝、鼻底、下巴下、发际线）
+    var dirs = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
+    for(var y3=2;y3<H-2;y3++){
+      for(var x4=2;x4<W-2;x4++){
+        var k = y3*W+x4, h0 = Hg[k], occ = 0;
+        for(var d=0;d<8;d++){
+          var ddx=dirs[d][0], ddy=dirs[d][1];
+          var hA = Hg[(y3+ddy*4)*W + (x4+ddx*4)];
+          var hB = Hg[(y3+ddy*10)*W + (x4+ddx*10)];
+          occ += Math.max(0, Math.min(1, (hA-h0-1.5)/7)) + 0.7*Math.max(0, Math.min(1, (hB-h0-2.5)/12));
+        }
+        AO[k] = clamp(1 - occ*0.045, 0.32, 1);
+      }
+    }
+  }
+
+  /* ================= 打光渲染器 ================= */
+  var liveCanvas = document.getElementById('portrait');
+  var liveCtx = liveCanvas.getContext('2d');
+  var liveImg = liveCtx.createImageData(W, H);
+
+  function lightAz(l){ return Math.atan2(l.lx - MX, l.ly - MY)*180/Math.PI; }
+  function lightDistM(l){ return 0.5 + Math.sqrt((l.lx-MX)*(l.lx-MX)+(l.ly-MY)*(l.ly-MY))/DSCALE*3.5; }
+
+  function lightVec(l){
+    var az = lightAz(l)*Math.PI/180, el = l.el*Math.PI/180;
+    return { x: Math.sin(az)*Math.cos(el), y: -Math.sin(el), z: Math.cos(az)*Math.cos(el) };
+  }
+
+  function lightPower(l){
+    // 基准 EV=0 约为闪灯 1/4 输出
+    return Math.pow(2, l.ev) * Math.pow(1.6 / lightDistM(l), 1.55);
+  }
+
+  function rayShadow(x, y, h0, L, m){
+    var reachScale = 1.15 * m.sharp;
+    var occSum = 0, wSum = 0;
+    for(var s=2.5; s<=22; s+=3.2){
+      var ss = s * (0.75 + 0.35*m.sharp);
+      var sx = Math.round(x + L.x*ss), sy = Math.round(y + L.y*ss);
+      if(sx<0||sx>=W||sy<0||sy>=H) continue;
+      var hOcc = Hg[sy*W+sx];
+      var diff = hOcc - (h0 + L.z*ss*0.85);
+      var o = diff / (2.2 / Math.max(0.2, m.sharp));
+      if(o>0){
+        var wt = 1 / (s*0.09);
+        occSum += Math.min(1, o) * wt * (m.sharp > 0.8 ? 1 : 0.85);
+        wSum += wt;
+      }
+    }
+    if(wSum === 0) return 1;
+    var occ = Math.min(1, occSum / wSum);
+    return clamp(1 - occ * m.sharp * 0.95, 0.06, 1);
+  }
+
+  var lastStats = { bgLum:0, ratio:1, faceLum:0 };
+
+  function renderPortrait(lightArr, ctx, imgData, bgP){
+    var Ls = [];
+    if(bgP === undefined) bgP = bgPower;
+    var bgNum = 0.50 * Math.pow(2, bgP), spotX = 0, spotW = 0.0001;
+    for(var i=0;i<lightArr.length;i++){
+      var l = lightArr[i];
+      if(!l.on) continue;
+      var m = MODS[l.mod];
+      var lv = lightVec(l), p = lightPower(l);
+      Ls.push({ l:l, m:m, L:lv, p:p, distM:lightDistM(l) });
+      // 背景布溢散：灯离背景越近、功率越大、附件越散，背景越亮
+      var dbPx = Math.max(12, l.ly - 32);
+      var dbM = dbPx / 88;
+      var bgAdd = p * m.spread * 0.015 / Math.pow(0.45 + dbM, 1.1);
+      bgNum += bgAdd;
+      var wS = bgAdd + 0.001;
+      spotX += clamp((l.lx - MX)/180, -1, 1) * wS;
+      spotW += wS;
+    }
+    var bgCenter = spotX / spotW;
+
+    var data = imgData.data;
+    var cheekLSum=0, cheekLNum=0, cheekRSum=0, cheekRNum=0, bgSum=0, bgCount=0;
+
+    for(var y=0;y<H;y++){
+      for(var x=0;x<W;x++){
+        var i = y*W+x, typ = TYP[i];
+        var lum;
+        if(typ === 0){
+          var dxn = (x/W)*2 - 1;
+          var g = 1 - 0.20*Math.abs(dxn - bgCenter*0.75);
+          lum = (bgNum * g * BGSP[i]);
+          lum = 1 - Math.exp(-lum*1.6);
+          bgSum += lum; bgCount++;
+          lum = clamp(lum*0.98 + GR[i]*0.35, 0, 1);
+          data[i*4] = lum*253; data[i*4+1] = lum*251; data[i*4+2] = lum*248; data[i*4+3] = 255;
+          continue;
+        }
+
+        var nx=NX[i], ny=NY[i], nz=NZ[i];
+        var alb=ALB[i], ao=AO[i], h0=Hg[i];
+        var direct=0, rimAcc=0, specAcc=0;
+
+        for(var k=0;k<Ls.length;k++){
+          var q = Ls[k], L = q.L, m = q.m, p = q.p;
+          // 光斑距离主体越远衰减，直接能量按功率缩放
+          var energy = p * 0.55;
+          var ndl = nx*L.x + ny*L.y + nz*L.z;
+          var w = clamp(m.wrap * (1.6/q.distM), 0.02, 0.75);
+          var diff = Math.max(0, (ndl + w)/(1+w));
+          var frontMask = clamp((L.z + 0.08)*3.2, 0, 1);
+
+          if(diff > 0 && frontMask > 0){
+            var sh = rayShadow(x, y, h0, L, m);
+            direct += diff * sh * energy * frontMask;
+            // 高光
+            var hx=L.x, hy=L.y, hz=L.z+1;
+            var hl=Math.sqrt(hx*hx+hy*hy+hz*hz);
+            var ndh = (nx*hx + ny*hy + nz*hz)/hl;
+            if(ndh > 0){
+              var shin = typ===4 ? 95 : (typ===2 ? 20 : 32);
+              specAcc += Math.pow(ndh, shin) * energy * m.spec * SPEC[i] * sh;
+            }
+          }
+          // 侧后方轮廓光：照亮发丝、肩膀与脸部边缘
+          if(L.z < 0.35){
+            var rimTerm = Math.pow(Math.max(0, 1 - nz), 2.6) * clamp((0.35 - L.z)*1.4, 0, 1.4);
+            var sideBoost = typ===2 || typ===3 ? 1.5 : 0.75;
+            rimAcc += rimTerm * sideBoost * energy * (m.wrap*0.6+0.4) * ao;
+          }
+        }
+
+        var ambient = 0.07 * ao;
+        var val = (ambient + direct*ao)*alb + specAcc + rimAcc;
+        // 胶片式柔和滚落曲线
+        var out = 1 - Math.exp(-val * 1.68);
+        out = clamp(out + GR[i], 0, 1);
+
+        // 采样脸颊两侧平均亮度用于光比
+        if(y>=FY-2 && y<=FY+20){
+          if(x>=FX-56 && x<=FX-36){ cheekLSum+=out; cheekLNum++; }
+          if(x>=FX+36 && x<=FX+56){ cheekRSum+=out; cheekRNum++; }
+        }
+
+        var r=out*252, g2=out*250, b=out*247;
+        data[i*4]=r; data[i*4+1]=g2; data[i*4+2]=b; data[i*4+3]=255;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+
+    var bgAvg = bgCount ? bgSum/bgCount : 0;
+    lastStats.bgLum = bgAvg;
+    var cl = cheekLNum ? cheekLSum/cheekLNum : 0.5;
+    var cr = cheekRNum ? cheekRSum/cheekRNum : 0.5;
+    lastStats.cheekL = cl; lastStats.cheekR = cr;
+    lastStats.ratio = Math.max(cl,cr) / Math.max(0.04, Math.min(cl,cr));
+    lastStats.faceLum = (cl+cr)*0.5;
+  }
+
+  /* ================= 状态与平面图 ================= */
+  var planCanvas = document.getElementById('plan');
+  var pctx = planCanvas.getContext('2d');
+  var PW = planCanvas.width, PH = planCanvas.height;
+
+  var lights = [];
+  var bgPower = 0;
+  var selectedLight = 0;
+  var briefIdx = 0;
+  var passed = {};
+  var lastCapture = null;
+
+  function cloneTargetAsState(arr){
+    return arr.map(function(t){
+      var az = Math.atan2(t.lx - MX, t.ly - MY)*180/Math.PI;
+      var distPx = Math.sqrt((t.lx-MX)*(t.lx-MX) + (t.ly-MY)*(t.ly-MY));
+      var distM = 0.5 + distPx/230*3.5;
+      return { id:t.id, label:t.label, short:t.short, on:t.on, lx:t.lx, ly:t.ly, el:t.el, ev:t.ev, mod:t.mod };
+    });
+  }
+  function initStateFromSpec(specArr){
+    return specArr.map(function(s, i){
+      var base = BRIEFS[briefIdx].target[i];
+      return mkLight(i, base.label, base.short, s.on, s.az, s.distM, s.el, s.ev, s.mod);
+    });
+  }
+  function stateFromTarget(){
+    return BRIEFS[briefIdx].target.map(function(t){
+      return { id:t.id, label:t.label, short:t.short, on:t.on, lx:t.lx, ly:t.ly, el:t.el, ev:t.ev, mod:t.mod };
+    });
+  }
+
+  function drawPlan(){
+    pctx.clearRect(0,0,PW,PH);
+    pctx.fillStyle = '#fafafa'; pctx.fillRect(0,0,PW,PH);
+
+    // 背景布
+    pctx.fillStyle = '#ececec'; pctx.fillRect(26, 30, PW-52, 7);
+    pctx.fillStyle = '#9a9a9a'; pctx.font = '10px Helvetica, Arial, sans-serif';
+    pctx.textAlign = 'left';
+    pctx.fillText('白棚背景 BACKDROP', 26, 22);
+
+    // 相机视角扇形
+    var camX = PW/2, camY = PH - 26;
+    pctx.fillStyle = 'rgba(0,0,0,0.035)';
+    pctx.beginPath();
+    pctx.moveTo(camX, camY-6);
+    pctx.lineTo(MX-95, MY-18); pctx.lineTo(MX+95, MY-18);
+    pctx.closePath(); pctx.fill();
+
+    // 参考灯位虚线圆（编号放圆心，不跟灯点标签打架）
+    if(document.getElementById('ghostToggle').checked && briefIdx < BRIEFS.length){
+      var tg = BRIEFS[briefIdx].target;
+      for(var g=0; g<tg.length; g++){
+        if(!tg[g].on) continue;
+        pctx.save();
+        pctx.strokeStyle = '#c4c4c4'; pctx.setLineDash([3,3]); pctx.lineWidth = 1.2;
+        pctx.beginPath(); pctx.arc(tg[g].lx, tg[g].ly, 15, 0, Math.PI*2); pctx.stroke();
+        pctx.setLineDash([]);
+        pctx.fillStyle = '#b8b8b8'; pctx.font = '10px Helvetica, Arial';
+        pctx.textAlign = 'center'; pctx.textBaseline = 'middle';
+        pctx.fillText(tg[g].short, tg[g].lx, tg[g].ly);
+        pctx.restore();
+      }
+    }
+
+    // 光束扇形（先画所有光束）
+    for(var i=0; i<lights.length; i++){
+      var l = lights[i];
+      if(!l.on) continue;
+      var ang = Math.atan2(MY - l.ly, MX - l.lx);
+      var cone = MODS[l.mod].cone;
+      var rad = 70 + l.ev*6;
+      pctx.save();
+      pctx.fillStyle = 'rgba(0,0,0,' + (i===selectedLight ? '0.055' : '0.035') + ')';
+      pctx.beginPath();
+      pctx.moveTo(l.lx, l.ly);
+      pctx.arc(l.lx, l.ly, Math.max(32, rad), ang - cone*0.5, ang + cone*0.5);
+      pctx.closePath(); pctx.fill();
+      pctx.restore();
+    }
+
+    // 灯点（未选中的先画，选中的最后画在最上面）
+    var order = lights.map(function(_,idx){ return idx; }).filter(function(x){ return x!==selectedLight; }).concat([selectedLight]);
+    order.forEach(function(idx){
+      var l = lights[idx];
+      var sel = idx === selectedLight;
+      pctx.save();
+      pctx.beginPath(); pctx.arc(l.lx, l.ly, 14, 0, Math.PI*2);
+      if(!l.on){ pctx.fillStyle = '#f3f3f3'; pctx.fill(); pctx.strokeStyle = '#cccccc'; }
+      else if(sel){ pctx.fillStyle = '#111111'; pctx.fill(); pctx.strokeStyle = '#111111'; }
+      else { pctx.fillStyle = '#ffffff'; pctx.fill(); pctx.strokeStyle = '#111111'; }
+      pctx.lineWidth = 1.4; pctx.stroke();
+
+      pctx.fillStyle = (l.on && sel) ? '#ffffff' : (l.on ? '#111111' : '#aaaaaa');
+      pctx.font = 'bold 11px Helvetica, Arial'; pctx.textAlign = 'center'; pctx.textBaseline = 'middle';
+      pctx.fillText(l.short, l.lx, l.ly + 0.5);
+      if(sel){
+        pctx.textBaseline = 'alphabetic';
+        pctx.fillStyle = '#111111'; pctx.font = '10px Helvetica, Arial';
+        pctx.fillText((l.ev>0?'+':'') + l.ev.toFixed(1) + 'EV', l.lx, l.ly + 27);
+      }
+      pctx.restore();
+    });
+
+    // 模特（圆点 + 朝向箭头朝下指向机位）
+    pctx.save();
+    pctx.fillStyle = '#111';
+    pctx.beginPath(); pctx.arc(MX, MY, 15, 0, Math.PI*2); pctx.fill();
+    pctx.strokeStyle = '#fff'; pctx.lineWidth = 1.4;
+    pctx.beginPath(); pctx.moveTo(MX, MY+5); pctx.lineTo(MX, MY+11); pctx.stroke();
+    pctx.beginPath(); pctx.moveTo(MX-3.5, MY+8); pctx.lineTo(MX, MY+12); pctx.lineTo(MX+3.5, MY+8); pctx.stroke();
+    pctx.fillStyle = '#555'; pctx.font = '10.5px Helvetica, Arial'; pctx.textAlign = 'center';
+    pctx.fillText('模特 MODEL', MX, MY - 23);
+    pctx.restore();
+
+    // 相机图标
+    pctx.save();
+    pctx.fillStyle = '#fff'; pctx.strokeStyle = '#111'; pctx.lineWidth = 1.4;
+    pctx.strokeRect(camX-17, camY-10, 34, 20);
+    pctx.fillRect(camX-17, camY-10, 34, 20);
+    pctx.fillStyle = '#111';
+    pctx.beginPath(); pctx.arc(camX, camY, 5.5, 0, Math.PI*2); pctx.fill();
+    pctx.fillStyle = '#555'; pctx.font = '10px Helvetica, Arial'; pctx.textAlign = 'center';
+    pctx.fillText('CAMERA 机位', camX, camY - 15);
+    pctx.restore();
+  }
+
+  /* ================= 控件同步与交互 ================= */
+  var lightTabsEl = document.getElementById('lightTabs');
+  var modGridEl = document.getElementById('modGrid');
+  var evRange = document.getElementById('evRange');
+  var elRange = document.getElementById('elRange');
+  var bgEvRange = document.getElementById('bgEvRange');
+  bgEvRange.addEventListener('input', function(){
+    bgPower = parseFloat(bgEvRange.value);
+    document.getElementById('bgEvText').textContent = (bgPower>=0?'+':'') + bgPower.toFixed(1) + ' EV';
+    requestRender();
+  });
+
+  MOD_KEYS.forEach(function(k){
+    var b = document.createElement('button');
+    b.className = 'mod-btn'; b.textContent = MODS[k].name; b.setAttribute('data-mod', k);
+    b.addEventListener('click', function(){
+      lights[selectedLight].mod = k;
+      refreshUI(); requestRender();
+    });
+    modGridEl.appendChild(b);
+  });
+
+  evRange.addEventListener('input', function(){
+    lights[selectedLight].ev = parseFloat(evRange.value);
+    refreshUI(); drawPlan(); requestRender();
+  });
+  elRange.addEventListener('input', function(){
+    lights[selectedLight].el = parseFloat(elRange.value);
+    refreshUI(); drawPlan(); requestRender();
+  });
+
+  document.getElementById('onOffBtn').addEventListener('click', function(){
+    lights[selectedLight].on = !lights[selectedLight].on;
+    refreshUI(); drawPlan(); requestRender();
+  });
+  document.getElementById('ghostToggle').addEventListener('change', drawPlan);
+
+  function refreshUI(){
+    // tabs
+    lightTabsEl.innerHTML = '';
+    lights.forEach(function(l, i){
+      var b = document.createElement('button');
+      b.className = 'l-tab' + (i===selectedLight ? ' on' : '');
+      b.innerHTML = l.label + (l.on ? '' : '<span class="off-tag">关</span>');
+      b.addEventListener('click', function(){ selectedLight = i; refreshUI(); drawPlan(); });
+      lightTabsEl.appendChild(b);
+    });
+    var cur = lights[selectedLight];
+    evRange.value = cur.ev; elRange.value = cur.el;
+    bgEvRange.value = bgPower;
+    document.getElementById('bgEvText').textContent = (bgPower>=0?'+':'') + bgPower.toFixed(1) + ' EV';
+
+    // 闪光输出功率档位换算：EV 0 = 1/4
+    var stops = Math.round(cur.ev);
+    var frac = Math.pow(2, 2 - stops); // EV 0 -> 2^(2)=4? 修正：1/4 => 分子 1 分母 4
+    // 用标准档位查表更准确
+    var stopsFromFull = Math.round(-cur.ev + 2); // EV0 = -2 档 -> 1/4
+    var denom = Math.pow(2, Math.max(0, stopsFromFull));
+    var powerLabel = denom <= 1 ? 'FULL 1/1' : '1/' + denom;
+    document.getElementById('evText').textContent = powerLabel + '（' + (cur.ev>=0?'+':'') + cur.ev.toFixed(1) + ' EV）';
+    var elHint = cur.el > 50 ? '顶光偏高' : (cur.el > 15 ? '斜上方' : (cur.el >= -2 ? '平视线' : '低角度仰打'));
+    document.getElementById('elText').textContent = cur.el + '° · ' + elHint;
+
+    document.getElementById('lightStateText').textContent = cur.label + (cur.on ? '工作中' : '已关闭');
+    var sw = document.getElementById('onOffBtn');
+    sw.textContent = cur.on ? '开启 ON' : '关闭 OFF';
+    sw.className = 'switch-btn' + (cur.on ? '' : ' off');
+
+    var btns = modGridEl.querySelectorAll('.mod-btn');
+    for(var j=0;j<btns.length;j++){
+      btns[j].className = 'mod-btn' + (btns[j].getAttribute('data-mod')===cur.mod ? ' on' : '');
+    }
+    var m = MODS[cur.mod];
+    document.getElementById('modHint').textContent = m.wrap > 0.6 ? '影软 · 包络大' : (m.sharp > 0.7 ? '影硬 · 反差高' : '中等软硬');
+  }
+
+  // 平面图拖拽
+  var dragId = -1;
+  function toPlanCoords(e){
+    var r = planCanvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (PW/r.width), y: (e.clientY - r.top) * (PH/r.height) };
+  }
+  planCanvas.addEventListener('pointerdown', function(e){
+    var p = toPlanCoords(e);
+    for(var i=lights.length-1; i>=0; i--){
+      var dx = p.x - lights[i].lx, dy = p.y - lights[i].ly;
+      if(dx*dx + dy*dy < 26*26){
+        dragId = i; selectedLight = i;
+        planCanvas.setPointerCapture(e.pointerId);
+        refreshUI(); drawPlan();
+        break;
+      }
+    }
+  });
+  planCanvas.addEventListener('pointermove', function(e){
+    if(dragId < 0) return;
+    var p = toPlanCoords(e);
+    var l = lights[dragId];
+    l.lx = clamp(p.x, 22, PW-22);
+    l.ly = clamp(p.y, 46, PH-32);
+    drawPlan(); requestRender();
+  });
+  function endDrag(){ dragId = -1; }
+  planCanvas.addEventListener('pointerup', endDrag);
+  planCanvas.addEventListener('pointercancel', endDrag);
+
+  /* ================= 评分 ================= */
+  function computeScore(lightArr, targetArr, curBg, tBg){
+    // 支持镜像灯位（左右对调一样成立）
+    var p1 = rawPenalty(lightArr, targetArr, false, curBg, tBg);
+    var p2 = rawPenalty(lightArr, targetArr, true, curBg, tBg);
+    return Math.max(0, Math.min(100, Math.round(100 - Math.min(p1.total, p2.total))));
+  }
+
+  function rawPenalty(curArr, tArr, mirror, curBg, tBg){
+    var total = 0, items = [];
+    if(tBg !== undefined){
+      var pBg = Math.abs(curBg - tBg) * 5.5;
+      total += pBg;
+      if(pBg > 6){
+        items.push({p:pBg, msg:'白棚背景灯功率' + (curBg < tBg ? '偏低了，背景还不够参考图那么白，往高调' : '偏高了，背景太白太亮，往下压一点') + '（目标约 ' + (tBg>=0?'+':'') + tBg + ' EV）。'});
+      }
+    }
+    for(var i=0;i<tArr.length;i++){
+      var t = tArr[i], c = curArr[i];
+      var w = i===0 ? 1.25 : 1.0;
+      if(!t.on){
+        if(c.on){
+          var pOff = Math.min(26, Math.max(5, lightPower(c)*2.2)) * w;
+          if(i>0 || c.ev > -3){ total += pOff; items.push({p:pOff, msg: c.label + '现在开着且有点抢戏，试着把它关掉，或者功率再压暗几档。'}); }
+        }
+        continue;
+      }
+      if(!c.on){
+        total += 30*w; items.push({p:30*w, msg:'参考片里 ' + t.label + ' 是要开的，现在它关着呢。'}); continue;
+      }
+      var cx = mirror ? (2*MX - c.lx) : c.lx;
+      var dx = cx - t.lx, dy = c.ly - t.ly;
+      var dPx = Math.sqrt(dx*dx + dy*dy);
+      var pPos = (dPx / 3.1) * w;
+      total += pPos;
+      if(pPos > 7){
+        var dirMsg = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? '往右' : '往左') : (dy > 0 ? '往机位方向拉' : '往背景方向推');
+        items.push({p:pPos, msg: t.label + '的灯位还差一截：相对参考位置再往' + dirMsg + '调一点（图上虚线圆）。'});
+      }
+      var pEl = Math.abs(c.el - t.el) * 0.26 * w;
+      total += pEl;
+      if(pEl > 6){
+        items.push({p:pEl, msg: t.label + '的灯头高度' + (c.el > t.el ? '偏高了，往下放一点' : '偏低了，再抬高一点') + '（目标约 ' + t.el + '°）。'});
+      }
+      var pEv = Math.abs(c.ev - t.ev) * 4.4 * w;
+      total += pEv;
+      if(pEv > 7){
+        items.push({p:pEv, msg: t.label + '功率' + (c.ev > t.ev ? '开太亮了，减一点输出' : '不够亮，往上推功率') + '。'});
+      }
+      if(c.mod !== t.mod){
+        var dw = Math.abs(MODS[c.mod].wrap - MODS[t.mod].wrap);
+        var pMod = 4 + dw*16;
+        total += pMod*w;
+        if(pMod*w > 6){
+          items.push({p:pMod*w, msg: t.label + '附件换一下：参考图用的是「' + MODS[t.mod].name + '」，出来影子的软硬才一样。'});
+        }
+      }
+    }
+    items.sort(function(a,b){ return b.p - a.p; });
+    return { total: total, items: items };
+  }
+
+  function patternName(){
+    // 找到贡献最大的前向灯
+    var key = null, maxP = 0;
+    for(var i=0;i<lights.length;i++){
+      var l = lights[i]; if(!l.on) continue;
+      var az = Math.atan2(l.lx - MX, l.ly - MY)*180/Math.PI;
+      if(Math.abs(az) < 82){
+        var p = lightPower(l); if(p > maxP){ maxP = p; key = {l:l, az:az}; }
+      }
+    }
+    var rimStrong = false;
+    for(var j=0;j<lights.length;j++){
+      var r = lights[j]; if(!r.on) continue;
+      var azr = Math.atan2(r.lx - MX, r.ly - MY)*180/Math.PI;
+      if(Math.abs(azr) > 95 && lightPower(r) > 0.9) rimStrong = true;
+    }
+    if(!key){
+      if(rimStrong || lastStats.bgLum > 0.85) return '轮廓 / 逆光';
+      return '极低照度';
+    }
+    var a = Math.abs(key.az);
+    if(a < 13 && key.l.el >= 30) return '蝴蝶光 Butterfly';
+    if(a < 32) return key.l.el >= 25 ? '柔化顺光' : '正面平光';
+    if(a >= 32 && a <= 64){
+      if(key.l.el >= 26) return '伦勃朗光 Rembrandt';
+      return '环形光 Loop';
+    }
+    if(a > 64 && a <= 88) return '分割光 Split';
+    return rimStrong ? '轮廓光 Rim' : '侧逆光';
+  }
+
+  function refreshHUD(){
+    document.getElementById('hudPattern').textContent = patternName();
+    var r = lastStats.ratio;
+    document.getElementById('hudRatio').textContent = r < 1.2 ? '约 1 : 1（柔）' : ('1 : ' + r.toFixed(1));
+    document.getElementById('hudBg').textContent = Math.round(clamp(lastStats.bgLum,0,1)*100) + '%';
+  }
+
+  var renderPending = false;
+  function requestRender(){
+    if(renderPending) return;
+    renderPending = true;
+    requestAnimationFrame(function(){
+      renderPending = false;
+      renderPortrait(lights, liveCtx, liveImg, bgPower);
+      refreshHUD();
+      drawPlan();
+    });
+  }
+
+  /* ================= 命题 UI ================= */
+  function buildTabs(){
+    var el = document.getElementById('briefTabs');
+    el.innerHTML = '';
+    var names = ['01 蝴蝶光','02 伦勃朗','03 硬光白底','04 轮廓光','自由打光'];
+    names.forEach(function(n, i){
+      var b = document.createElement('button');
+      b.className = 'tab' + (i===briefIdx ? ' on' : '') + (passed[i] && i<4 ? ' done' : '');
+      b.textContent = (passed[i] && i<4 ? '✓ ' : '') + n;
+      b.addEventListener('click', function(){ loadBrief(i); });
+      el.appendChild(b);
+    });
+  }
+
+  function renderReference(){
+    var rc = document.getElementById('refCanvas');
+    var rctx = rc.getContext('2d');
+    if(briefIdx >= BRIEFS.length){
+      // 自由模式画一张默认示例图
+      renderPortrait(stateFromDefaultFree(), rctx, rctx.createImageData(W,H));
+      return;
+    }
+    renderPortrait(BRIEFS[briefIdx].target, rctx, rctx.createImageData(W,H), BRIEFS[briefIdx].targetBg);
+  }
+  function stateFromDefaultFree(){ return stateFromTargetOrFree(); }
+  function stateFromTargetOrFree(){ return BRIEFS[0].target; }
+
+  function loadBrief(i){
+    briefIdx = i;
+    buildTabs();
+    if(i < BRIEFS.length){
+      var b = BRIEFS[i];
+      lights = initStateFromSpec(b.init);
+      bgPower = b.initBg;
+      document.getElementById('briefNo').textContent = b.no;
+      document.getElementById('briefTitle').textContent = b.title;
+      document.getElementById('briefDesc').textContent = b.desc;
+      document.getElementById('refNote').textContent = b.note;
+      document.getElementById('scoreBig').innerHTML = '—<small>/ 100</small>';
+      document.getElementById('scoreState').className = 'score-state';
+      document.getElementById('scoreState').textContent = '摆好灯位后按「快门拍摄」交片，80 分以上过稿。';
+      document.getElementById('tips').innerHTML = '';
+    } else {
+      lights = stateFromTarget();
+      bgPower = BRIEFS[0].targetBg;
+      document.getElementById('briefNo').textContent = FREE_BRIEF.no;
+      document.getElementById('briefTitle').textContent = FREE_BRIEF.title;
+      document.getElementById('briefDesc').textContent = FREE_BRIEF.desc;
+      document.getElementById('refNote').textContent = FREE_BRIEF.note;
+      document.getElementById('scoreBig').innerHTML = '∞<small>FREE</small>';
+      document.getElementById('scoreState').className = 'score-state';
+      document.getElementById('scoreState').textContent = '自由模式：随便打光，按快门直接出片。';
+      document.getElementById('tips').innerHTML = '';
+    }
+    renderReference();
+    refreshUI();
+    requestRender();
+  }
+
+  /* ================= 快门与导出 ================= */
+  var ac = null;
+  function shutterSound(){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      if(!ac) ac = new AC();
+      if(ac.state === 'suspended') ac.resume();
+      var t0 = ac.currentTime + 0.001;
+      [[0.000, 1500, 0.30], [0.055, 2700, 0.19]].forEach(function(spec){
+        var n = Math.ceil(ac.sampleRate * 0.05);
+        var buf = ac.createBuffer(1, n, ac.sampleRate);
+        var d = buf.getChannelData(0);
+        for(var i=0;i<n;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/n, 7);
+        var src = ac.createBufferSource(); src.buffer = buf;
+        var bp = ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value = spec[1]; bp.Q.value = 1.1;
+        var g = ac.createGain(); g.gain.value = spec[2];
+        src.connect(bp); bp.connect(g); g.connect(ac.destination);
+        src.start(t0 + spec[0]);
+      });
+    }catch(e){}
+  }
+
+  function flashScreen(){
+    var f = document.getElementById('studioFlash');
+    f.style.transition = 'none'; f.style.opacity = '1';
+    setTimeout(function(){
+      f.style.transition = 'opacity 320ms ease-out'; f.style.opacity = '0';
+    }, 60);
+  }
+
+  var toastT = null;
+  function toast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 2000);
+  }
+
+  function recipeLines(){
+    var lines = [];
+    lights.forEach(function(l){
+      var az = Math.round(Math.atan2(l.lx - MX, l.ly - MY)*180/Math.PI);
+      var distPx = Math.sqrt(Math.pow(l.lx-MX,2)+Math.pow(l.ly-MY,2));
+      var distM = (0.5 + distPx/DSCALE*3.5).toFixed(1);
+      if(!l.on){ lines.push(l.label + '：关闭'); return; }
+      var side = az < -8 ? '模特右前方/侧方' : (az > 8 ? '模特左前方/侧方' : '正前方');
+      if(Math.abs(az) > 95) side = az > 0 ? '模特左后方' : '模特右后方';
+      lines.push(l.label + '：' + side + '（' + Math.abs(az) + '°）· 距人约 ' + distM + 'm · 高度 ' + l.el + '° · ' + MODS[l.mod].name + ' · 功率 ' + (l.ev>=0?'+':'') + l.ev.toFixed(1) + ' EV');
+    });
+    lines.push('背景灯功率 BG：' + (bgPower>=0?'+':'') + bgPower.toFixed(1) + ' EV');
+    lines.push('现场读数：' + patternName() + ' · 脸部光比 1:' + lastStats.ratio.toFixed(1) + ' · 背景亮度 ' + Math.round(lastStats.bgLum*100) + '%');
+    return lines;
+  }
+
+  document.getElementById('shootBtn').addEventListener('click', function(){
+    renderPortrait(lights, liveCtx, liveImg, bgPower);
+    refreshHUD();
+    shutterSound(); flashScreen();
+
+    var isFree = briefIdx >= BRIEFS.length;
+    var score = isFree ? null : computeScore(lights, BRIEFS[briefIdx].target, bgPower, BRIEFS[briefIdx].targetBg);
+
+    lastCapture = { dataUrl: liveCanvas.toDataURL('image/jpeg', 0.92), score: score, briefTitle: document.getElementById('briefTitle').textContent, recipe: recipeLines().join('\n') };
+    document.getElementById('lastShot').classList.add('show');
+    document.getElementById('lastImg').src = lastCapture.dataUrl;
+    document.getElementById('recipeText').textContent = lastCapture.recipe;
+
+    if(!isFree){
+      var b = BRIEFS[briefIdx];
+      var pen = Math.min(rawPenalty(lights, b.target, false).items, rawPenalty(lights, b.target, true).items);
+      // 直接用详细条目的那个方向（比较两个方向的分数一致，选惩罚条目对应的那个）
+      var r1 = rawPenalty(lights, b.target, false, bgPower, b.targetBg), r2 = rawPenalty(lights, b.target, true, bgPower, b.targetBg);
+      var best = r1.total <= r2.total ? r1 : r2;
+      document.getElementById('scoreBig').innerHTML = score + '<small>/ 100</small>';
+      var st = document.getElementById('scoreState');
+      var tipsEl = document.getElementById('tips');
+      tipsEl.innerHTML = '';
+      if(score >= 80){
+        passed[briefIdx] = true;
+        st.className = 'score-state pass';
+        st.textContent = score >= 92 ? '摄影师很满意：「就这组光，过！再往下拍。」' : '过稿了（80+）：「光位对了，可以往下一张走。」';
+        var nextBtn = document.createElement('li');
+        nextBtn.innerHTML = '<button class="link-btn" style="color:#111;text-decoration:underline" id="nextBriefBtn">' + (briefIdx < 3 ? '→ 下一道命题：' + BRIEFS[briefIdx+1].shortName : '→ 进入自由打光模式') + '</button>';
+        tipsEl.appendChild(nextBtn);
+        document.getElementById('nextBriefBtn').addEventListener('click', function(){ loadBrief(briefIdx+1); window.scrollTo(0,0); });
+      } else {
+        st.className = 'score-state';
+        st.textContent = score >= 60 ? '还差一点意思，看看下面这几条怎么改：' : '跟参考光差距比较大，先从这三处调：';
+        best.items.slice(0,3).forEach(function(it){
+          var li = document.createElement('li'); li.textContent = it.msg; tipsEl.appendChild(li);
+        });
+      }
+      buildTabs();
+    } else {
+      toast('已拍好一张，点下面可下载 JPEG 或灯位卡');
+    }
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function(){ loadBrief(briefIdx); toast('已重置为初始灯位'); });
+  document.getElementById('clearAllBtn').addEventListener('click', function(){
+    lights.forEach(function(l){ l.on = false; });
+    refreshUI(); requestRender();
+  });
+
+  document.getElementById('dlPhotoBtn').addEventListener('click', function(){
+    if(!lastCapture) return;
+    var a = document.createElement('a');
+    a.href = lastCapture.dataUrl; a.download = 'Badimages_WhiteStudio_' + Date.now() + '.jpg';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  document.getElementById('dlCardBtn').addEventListener('click', function(){
+    if(!lastCapture) return;
+    var cw = 1080, ch = 1380;
+    var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    var g = c.getContext('2d');
+    g.fillStyle = '#ffffff'; g.fillRect(0,0,cw,ch);
+    g.fillStyle = '#111';
+    g.font = '500 26px Helvetica, Arial, sans-serif';
+    g.fillText('Badimages — White Studio Light Recipe', 64, 84);
+    g.font = '22px Helvetica, Arial, sans-serif'; g.fillStyle = '#666';
+    g.fillText(lastCapture.briefTitle + (lastCapture.score !== null ? '   ·   Score ' + lastCapture.score + '/100' : ''), 64, 124);
+
+    var img = new Image();
+    img.onload = function(){
+      g.drawImage(img, 64, 160, 450, 557);
+      g.drawImage(planCanvas, 560, 160, 456, 366);
+      g.fillStyle = '#111'; g.font = '20px Helvetica, Arial, sans-serif';
+      g.fillText('LIGHTING SETUP · 灯位参数', 64, 790);
+      g.font = '21px Helvetica, Arial, sans-serif'; g.fillStyle = '#333';
+      var lines = lastCapture.recipe.split('\n');
+      var yy = 836;
+      lines.forEach(function(ln){
+        yy = wrapText(g, ln, 64, yy, 952, 30) + 12;
+      });
+      g.fillStyle = '#aaa'; g.font = '18px Helvetica, Arial, sans-serif';
+      g.fillText('Naff · Badimages Portfolio · White Studio Game', 64, ch - 56);
+      var a = document.createElement('a');
+      a.href = c.toDataURL('image/png'); a.download = 'Badimages_LightCard_' + Date.now() + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+    };
+    img.src = lastCapture.dataUrl;
+  });
+
+  function wrapText(g, text, x, y, maxW, lineH){
+    var cur = '';
+    for(var i=0;i<text.length;i++){
+      var t = cur + text[i];
+      if(g.measureText(t).width > maxW && cur){ g.fillText(cur, x, y); cur = text[i]; y += lineH; }
+      else cur = t;
+    }
+    if(cur) g.fillText(cur, x, y);
+    return y;
+  }
+
+  function selectRecipe(){
+    var el = document.getElementById('recipeText');
+    if(!el) return;
+    var range = document.createRange(); range.selectNodeContents(el);
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+  }
+  document.getElementById('copyRecipeBtn').addEventListener('click', function(){
+    if(!lastCapture) return;
+    var txt = lastCapture.briefTitle + '\n' + lastCapture.recipe;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast('文字灯位已复制，可直接发给灯光助理'); }, function(){ selectRecipe(); toast('浏览器拦截了自动复制，文字已全选，按 Ctrl/Cmd+C 复制'); });
+    } else { selectRecipe(); toast('当前浏览器不支持一键复制，文字已全选，按 Ctrl/Cmd+C 复制'); }
+  });
+
+  /* ================= 启动 ================= */
+  buildGeometry();
+  loadBrief(0);
+})();
+</script>
+</body>
+</html>
